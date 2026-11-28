@@ -1,1269 +1,141 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gay Top</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%2325f4ee'/><stop offset='100%' stop-color='%23fe2c55'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='%23000'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='url(%23g)' font-family='Arial Black,sans-serif' font-weight='900'>G</text></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #000;
-      --pink: #fe2c55;
-      --cyan: #25f4ee;
-      --text: #fff;
-      --muted: #a0a0a0;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow: hidden;
-      height: 100dvh;
-      width: 100vw;
-    }
-
-    #app {
-      height: 100%;
-      width: 100%;
-      position: relative;
-      max-width: 480px;
-      margin: 0 auto;
-      background: #000;
-      overflow: hidden;
-    }
-
-    .top-bar {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      z-index: 50;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
-      pointer-events: none;
-    }
-    .top-bar * { pointer-events: auto; }
-
-    .logo {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 24px;
-      letter-spacing: -0.8px;
-      background: linear-gradient(90deg, var(--cyan), var(--pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .logo-icon {
-      width: 28px; height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--cyan), var(--pink));
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Syne', sans-serif;
-      font-weight: 800; font-size: 16px;
-      color: #000; -webkit-text-fill-color: #000;
-    }
-
-    .top-actions { display: flex; gap: 18px; align-items: center; }
-    .top-actions button { background: none; border: none; color: #fff; cursor: pointer; padding: 4px; }
-    .top-actions svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
-
-    #feed {
-      height: 100%; width: 100%;
-      overflow-y: scroll;
-      scroll-snap-type: y mandatory;
-      -webkit-overflow-scrolling: touch;
-    }
-    #feed::-webkit-scrollbar { display: none; }
-
-    .video-card {
-      height: 100%; width: 100%;
-      position: relative;
-      scroll-snap-align: start;
-      background: #0a0a0a;
-      overflow: hidden;
-    }
-
-    .video-card video {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      background: #000;
-    }
-
-    .video-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 35%, transparent 65%, rgba(0,0,0,0.45) 100%);
-      pointer-events: none;
-    }
-
-    .side-actions {
-      position: absolute;
-      right: 10px; bottom: 118px;
-      display: flex; flex-direction: column;
-      align-items: center; gap: 16px;
-      z-index: 20;
-    }
-
-    .action-btn {
-      display: flex; flex-direction: column;
-      align-items: center; gap: 3px;
-      cursor: pointer;
-      transition: transform 0.12s;
-      user-select: none;
-    }
-    .action-btn:active { transform: scale(0.88); }
-
-    .action-btn .icon-wrap {
-      width: 48px; height: 48px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: center;
-      backdrop-filter: blur(4px);
-    }
-    .action-btn svg { width: 26px; height: 26px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
-    .action-btn span { font-size: 12px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
-
-    .action-btn.liked .icon-wrap { background: rgba(254,44,85,0.25); }
-    .action-btn.liked svg { fill: var(--pink); stroke: var(--pink); }
-
-    .avatar-btn {
-      width: 52px; height: 52px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      overflow: hidden;
-      margin-bottom: 6px;
-      position: relative;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-    }
-    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
-
-    .follow-plus {
-      position: absolute;
-      bottom: -5px; left: 50%;
-      transform: translateX(-50%);
-      background: var(--pink);
-      width: 22px; height: 22px;
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      border: 2px solid #000;
-      cursor: pointer;
-    }
-    .follow-plus svg { width: 12px; height: 12px; }
-
-    .video-info {
-      position: absolute;
-      left: 14px; bottom: 88px; right: 78px;
-      z-index: 20;
-    }
-
-    .username {
-      font-weight: 700; font-size: 16px;
-      margin-bottom: 6px;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .username .verified { width: 15px; height: 15px; flex-shrink: 0; }
-
-    .description {
-      font-size: 14px; line-height: 1.4;
-      margin-bottom: 8px;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .music-bar {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; opacity: 0.92;
-    }
-    .music-bar .disc { width: 16px; height: 16px; animation: spin 3s linear infinite; }
-
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-    .mute-btn {
-      position: absolute;
-      right: 14px; bottom: 88px;
-      z-index: 25;
-      width: 36px; height: 36px;
-      border-radius: 50%;
-      background: rgba(0,0,0,0.55);
-      border: none;
-      color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      backdrop-filter: blur(4px);
-    }
-    .mute-btn svg { width: 18px; height: 18px; }
-
-    .bottom-nav {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 58px;
-      background: rgba(0,0,0,0.94);
-      border-top: 1px solid #222;
-      display: flex; justify-content: space-around; align-items: center;
-      z-index: 60;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-
-    .nav-item {
-      display: flex; flex-direction: column;
-      align-items: center; gap: 2px;
-      font-size: 11px; color: var(--muted);
-      cursor: pointer; padding: 6px 10px;
-      background: none; border: none;
-      font-family: inherit;
-    }
-    .nav-item.active { color: #fff; }
-    .nav-item svg { width: 24px; height: 24px; }
-
-    .nav-item.upload {
-      background: linear-gradient(135deg, var(--cyan), var(--pink));
-      width: 46px; height: 32px;
-      border-radius: 9px;
-      display: flex; align-items: center; justify-content: center;
-      color: #000; margin-top: -2px; padding: 0;
-    }
-    .nav-item.upload svg { width: 22px; height: 22px; stroke-width: 2.5; }
-
-    .screen {
-      display: none;
-      height: 100%; width: 100%;
-      position: absolute; top: 0; left: 0;
-      background: #000; z-index: 40;
-      overflow-y: auto;
-    }
-    .screen.active { display: block; }
-
-    .profile-header {
-      padding: 64px 20px 20px;
-      text-align: center;
-    }
-
-    .profile-avatar-wrap {
-      position: relative;
-      width: 100px; height: 100px;
-      margin: 0 auto 14px;
-    }
-
-    .profile-avatar {
-      width: 100px; height: 100px;
-      border-radius: 50%;
-      border: 3px solid var(--pink);
-      overflow: hidden;
-    }
-    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-    .profile-name {
-      font-family: 'Syne', sans-serif;
-      font-size: 22px; font-weight: 800;
-      margin-bottom: 2px;
-    }
-    .profile-handle { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
-
-    .profile-stats {
-      display: flex; justify-content: center; gap: 36px;
-      margin-bottom: 18px;
-    }
-    .stat { text-align: center; }
-    .stat-num { font-weight: 700; font-size: 18px; }
-    .stat-label { font-size: 12px; color: var(--muted); }
-
-    .edit-btn {
-      background: #252525;
-      border: 1px solid #333;
-      color: #fff;
-      padding: 10px 28px;
-      border-radius: 8px;
-      font-weight: 600; font-size: 14px;
-      cursor: pointer; font-family: inherit;
-    }
-
-    .profile-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2px;
-      padding: 0 2px 80px;
-    }
-
-    .grid-item {
-      aspect-ratio: 9/16;
-      background: #1a1a1a;
-      position: relative;
-      overflow: hidden;
-      cursor: pointer;
-    }
-    .grid-item video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .grid-item:active { opacity: 0.85; }
-
-    .grid-views {
-      position: absolute;
-      bottom: 6px; left: 6px;
-      font-size: 12px; font-weight: 600;
-      text-shadow: 0 1px 2px #000;
-      display: flex; align-items: center; gap: 3px;
-    }
-    .grid-views svg { width: 12px; height: 12px; }
-
-    .upload-screen {
-      padding: 64px 20px 100px;
-      display: flex; flex-direction: column; align-items: center;
-    }
-
-    .upload-title {
-      font-family: 'Syne', sans-serif;
-      font-size: 24px; font-weight: 800;
-      margin-bottom: 24px;
-    }
-
-    .upload-zone {
-      width: 100%; max-width: 300px;
-      aspect-ratio: 9/16;
-      border: 2px dashed #444;
-      border-radius: 16px;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      gap: 12px; cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      background: #111;
-      position: relative; overflow: hidden;
-    }
-    .upload-zone:hover, .upload-zone.dragover {
-      border-color: var(--pink);
-      background: #161616;
-    }
-    .upload-zone svg { width: 48px; height: 48px; stroke: var(--muted); }
-    .upload-zone p { color: var(--muted); font-size: 14px; text-align: center; padding: 0 20px; }
-
-    .upload-preview {
-      position: absolute; inset: 0;
-      object-fit: cover; display: none;
-    }
-
-    .upload-form {
-      width: 100%; max-width: 300px;
-      margin-top: 22px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .upload-form input {
-      background: #1a1a1a;
-      border: 1px solid #333;
-      border-radius: 10px;
-      padding: 13px 14px;
-      color: #fff; font-size: 15px;
-      width: 100%; outline: none;
-      font-family: inherit;
-    }
-    .upload-form input:focus { border-color: var(--pink); }
-
-    .publish-btn {
-      background: linear-gradient(90deg, var(--cyan), var(--pink));
-      border: none; color: #000;
-      font-weight: 700; font-size: 16px;
-      padding: 14px; border-radius: 10px;
-      cursor: pointer; margin-top: 6px;
-      font-family: inherit;
-    }
-    .publish-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .modal {
-      position: absolute; inset: 0;
-      background: rgba(0,0,0,0.72);
-      z-index: 100;
-      display: none;
-      align-items: flex-end;
-    }
-    .modal.active { display: flex; }
-
-    .comments-sheet, .edit-sheet {
-      background: #1a1a1a;
-      width: 100%;
-      max-height: 70%;
-      border-radius: 18px 18px 0 0;
-      display: flex; flex-direction: column;
-      animation: slideUp 0.28s ease;
-    }
-    .edit-sheet { max-height: 85%; padding-bottom: 20px; }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .sheet-header {
-      padding: 16px 18px;
-      border-bottom: 1px solid #2a2a2a;
-      display: flex; justify-content: space-between; align-items: center;
-      font-weight: 600; font-size: 15px;
-    }
-    .sheet-header button { background: none; border: none; color: #fff; cursor: pointer; padding: 4px; }
-    .sheet-header svg { width: 20px; height: 20px; }
-
-    .comments-list {
-      flex: 1; overflow-y: auto;
-      padding: 14px 16px;
-    }
-
-    .comment { display: flex; gap: 10px; margin-bottom: 16px; }
-    .comment-avatar {
-      width: 36px; height: 36px;
-      border-radius: 50%; background: #333;
-      flex-shrink: 0; overflow: hidden;
-    }
-    .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .comment-body { flex: 1; }
-    .comment-user { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
-    .comment-text { font-size: 14px; line-height: 1.4; color: #ddd; }
-    .comment-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
-
-    .comment-input-bar {
-      padding: 10px 12px 14px;
-      border-top: 1px solid #2a2a2a;
-      display: flex; gap: 10px; align-items: center;
-    }
-    .comment-input-bar input {
-      flex: 1; background: #2a2a2a;
-      border: none; border-radius: 22px;
-      padding: 11px 16px; color: #fff;
-      font-size: 14px; outline: none;
-      font-family: inherit;
-    }
-    .send-btn { background: none; border: none; color: var(--pink); cursor: pointer; padding: 4px; }
-    .send-btn svg { width: 22px; height: 22px; }
-
-    .edit-form {
-      padding: 20px 18px;
-      display: flex; flex-direction: column; gap: 14px;
-    }
-    .edit-form label { font-size: 13px; color: var(--muted); margin-bottom: -6px; }
-    .edit-form input {
-      background: #252525; border: 1px solid #333;
-      border-radius: 10px; padding: 12px 14px;
-      color: #fff; font-size: 15px; outline: none;
-      font-family: inherit;
-    }
-    .edit-form input:focus { border-color: var(--pink); }
-
-    .avatar-choices { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-    .avatar-choice {
-      width: 52px; height: 52px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      overflow: hidden; cursor: pointer;
-    }
-    .avatar-choice.selected { border-color: var(--pink); }
-    .avatar-choice img { width: 100%; height: 100%; object-fit: cover; }
-
-    .save-profile-btn {
-      background: linear-gradient(90deg, var(--cyan), var(--pink));
-      border: none; color: #000;
-      font-weight: 700; font-size: 15px;
-      padding: 13px; border-radius: 10px;
-      cursor: pointer; margin-top: 8px;
-      font-family: inherit;
-    }
-
-    .toast {
-      position: absolute;
-      top: 72px; left: 50%;
-      transform: translateX(-50%);
-      background: rgba(28,28,28,0.96);
-      color: #fff; padding: 10px 18px;
-      border-radius: 10px; font-size: 14px;
-      z-index: 200; opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none; white-space: nowrap;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-    }
-    .toast.show { opacity: 1; }
-
-    .empty-feed {
-      height: 100%;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      gap: 16px; color: var(--muted);
-      padding: 40px; text-align: center;
-    }
-    .empty-feed svg { width: 64px; height: 64px; opacity: 0.35; }
-
-    .bot-badge {
-      position: absolute;
-      top: 72px; right: 12px;
-      background: rgba(254,44,85,0.92);
-      color: #fff; font-size: 11px; font-weight: 600;
-      padding: 5px 11px; border-radius: 14px;
-      z-index: 30; display: none;
-      box-shadow: 0 2px 10px rgba(254,44,85,0.4);
-    }
-    .bot-badge.show { display: block; animation: pulse 1.5s infinite; }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.7; }
-    }
-
-    .video-loading {
-      position: absolute; inset: 0;
-      display: flex; align-items: center; justify-content: center;
-      background: #0a0a0a; z-index: 5;
-    }
-    .video-loading.hidden { display: none; }
-
-    .spinner {
-      width: 36px; height: 36px;
-      border: 3px solid #333;
-      border-top-color: var(--pink);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-
-    .video-error {
-      position: absolute; inset: 0;
-      display: none; flex-direction: column;
-      align-items: center; justify-content: center;
-      background: #111; z-index: 6;
-      color: var(--muted); text-align: center;
-      padding: 20px; gap: 10px;
-    }
-    .video-error.show { display: flex; }
-    .video-error svg { width: 40px; height: 40px; opacity: 0.5; }
-
-    .viewer-modal {
-      position: absolute; inset: 0;
-      background: #000;
-      z-index: 90;
-      display: none;
-      flex-direction: column;
-    }
-    .viewer-modal.active { display: flex; }
-
-    .viewer-header {
-      position: absolute; top: 0; left: 0; right: 0;
-      z-index: 10;
-      padding: 14px 16px;
-      display: flex; align-items: center; gap: 12px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
-    }
-    .viewer-header button {
-      background: none; border: none; color: #fff;
-      cursor: pointer; padding: 4px;
-    }
-    .viewer-header svg { width: 24px; height: 24px; }
-    .viewer-header span { font-weight: 600; font-size: 15px; }
-
-    .viewer-video-wrap {
-      flex: 1; position: relative;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .viewer-video-wrap video {
-      width: 100%; height: 100%;
-      object-fit: contain;
-      background: #000;
-    }
-  </style>
-</head>
-<body>
-  <div id="app">
-    <div class="top-bar">
-      <div class="logo">
-        <div class="logo-icon">G</div>
-        Gay Top
-      </div>
-      <div class="top-actions">
-        <button onclick="showToast('Поиск скоро появится')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </button>
-        <button onclick="showToast('Уведомлений пока нет')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="bot-badge" id="botBadge">🤖 Боты активны</div>
-
-    <div id="feed"></div>
-
-    <div class="screen" id="uploadScreen">
-      <div class="upload-screen">
-        <div class="upload-title">Новое видео</div>
-        <div class="upload-zone" id="uploadZone">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <p>Нажми или перетащи видео<br><small>MP4, WebM, MOV</small></p>
-          <video class="upload-preview" id="uploadPreview" muted playsinline></video>
-          <input type="file" id="fileInput" accept="video/*" hidden />
-        </div>
-        <div class="upload-form">
-          <input type="text" id="videoTitle" placeholder="Описание видео..." maxlength="150" />
-          <input type="text" id="videoMusic" placeholder="Музыка (необязательно)" />
-          <button class="publish-btn" id="publishBtn" disabled>Опубликовать</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="screen" id="profileScreen">
-      <div class="profile-header">
-        <div class="profile-avatar-wrap">
-          <div class="profile-avatar">
-            <img id="myAvatar" src="" alt="avatar" />
-          </div>
-        </div>
-        <div class="profile-name" id="myName">GayTop User</div>
-        <div class="profile-handle" id="myHandle">@gaytop_king</div>
-        <div class="profile-stats">
-          <div class="stat">
-            <div class="stat-num" id="statFollowing">12</div>
-            <div class="stat-label">Подписки</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num" id="statFollowers">0</div>
-            <div class="stat-label">Подписчики</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num" id="statLikes">0</div>
-            <div class="stat-label">Лайки</div>
-          </div>
-        </div>
-        <button class="edit-btn" onclick="openEditProfile()">Редактировать профиль</button>
-      </div>
-      <div class="profile-grid" id="profileGrid"></div>
-    </div>
-
-    <div class="viewer-modal" id="viewerModal">
-      <div class="viewer-header">
-        <button onclick="closeViewer()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-        <span id="viewerTitle">Видео</span>
-      </div>
-      <div class="viewer-video-wrap">
-        <video id="viewerVideo" controls playsinline loop></video>
-      </div>
-    </div>
-
-    <div class="modal" id="commentsModal">
-      <div class="comments-sheet">
-        <div class="sheet-header">
-          <span id="commentsCount">0 комментариев</span>
-          <button onclick="closeComments()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          </button>
-        </div>
-        <div class="comments-list" id="commentsList"></div>
-        <div class="comment-input-bar">
-          <input type="text" id="commentInput" placeholder="Добавить комментарий..." />
-          <button class="send-btn" onclick="sendComment()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal" id="editModal">
-      <div class="edit-sheet">
-        <div class="sheet-header">
-          <span>Редактировать профиль</span>
-          <button onclick="closeEditProfile()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          </button>
-        </div>
-        <div class="edit-form">
-          <label>Имя</label>
-          <input type="text" id="editName" maxlength="30" placeholder="Твоё имя" />
-          <label>Никнейм</label>
-          <input type="text" id="editHandle" maxlength="24" placeholder="никнейм без @" />
-          <label>Аватар</label>
-          <div class="avatar-choices" id="avatarChoices"></div>
-          <button class="save-profile-btn" onclick="saveProfile()">Сохранить</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="bottom-nav">
-      <button class="nav-item active" data-screen="feed" onclick="switchTab('feed')">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        <span>Главная</span>
-      </button>
-      <button class="nav-item" onclick="showToast('Обзор скоро появится')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-        <span>Обзор</span>
-      </button>
-      <button class="nav-item upload" onclick="switchTab('upload')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-      </button>
-      <button class="nav-item" onclick="showToast('Входящие пока пустые')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>Входящие</span>
-      </button>
-      <button class="nav-item" data-screen="profile" onclick="switchTab('profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Профиль</span>
-      </button>
-    </div>
-
-    <div class="toast" id="toast"></div>
-  </div>
-
-  <script>
-    const ICONS = {
-      heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
-      heartFilled: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
-      comment: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-      share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>`,
-      plus: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
-      music: `<svg class="disc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`,
-      verified: `<svg class="verified" viewBox="0 0 24 24" fill="#25f4ee"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10" fill="none" stroke="#25f4ee" stroke-width="2"/></svg>`,
-      play: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
-      volumeOn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
-      volumeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`
-    };
-
-    const BOT_NAMES = [
-      "twink_moscow", "daddy_spb", "gym_bear_ru", "soft_boi_msk", "leather_lad",
-      "pride_queen_ru", "muscle_matt", "cute_nerd_gay", "party_boy_msk", "tokyo_gay",
-      "berlin_clubber", "sauna_vip", "onlyfans_fan", "drag_diva_ru", "jock_strap",
-      "bear_hug_ru", "otter_life", "twunk_mode", "gaymer_boi", "rave_prince",
-      "msk_top", "spb_bottom", "kazan_queer", "ekb_twink", "sochi_gay"
-    ];
-
-    const BOT_COMMENTS = [
-      "огонь 🔥🔥", "это просто шедевр", "пересматриваю уже третий раз",
-      "нужно больше такого контента", "топ энергия", "я влюбился, серьёзно",
-      "где взять такого парня?", "живой вообще?", "лучшее видео за сегодня",
-      "боги, это слишком хорошо", "мы такое обожаем",
-      "ещё, ещё, ещё пожалуйста", "это мой тип на 100%",
-      "подписался сразу же", "алгоритм, запомни это", "шедевр, 10 из 10",
-      "хочу такое же видео", "какой красивый", "вау, это реально?",
-      "просто вайб ✨", "зашёл и остался", "это попало в рекомендации правильно",
-      "спасибо за контент", "как же круто снято", "атмосфера огонь",
-      "такой вайб мне нужен", "пересматриваю перед сном", "легенда",
-      "это уже классика", "подписался и лайкнул", "какой стиль",
-      "реально круто получилось", "ещё таких роликов", "вайб зашёл полностью"
-    ];
-
-    const DEMO_VIDEOS = [
-      {
-        id: "demo1",
-        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg",
-        user: "pride_vibes",
-        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=pride&backgroundColor=25f4ee",
-        desc: "Когда наконец вышел из шкафа 🏳️‍🌈 #comingout #gay #pride",
-        music: "Original Sound - pride_vibes",
-        likes: 12840, comments: 342, shares: 891, views: 89400,
-        isDemo: true,
-        commentList: [
-          { user: "twink_moscow", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=twink_moscow", text: "огонь 🔥🔥", time: "2 ч." },
-          { user: "pride_queen_ru", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=pride_queen", text: "это просто шедевр", time: "5 ч." }
-        ]
-      },
-      {
-        id: "demo2",
-        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg",
-        user: "gym_twink",
-        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=gym&backgroundColor=fe2c55",
-        desc: "Leg day never skips 💪 #gym #gains #gayfitness",
-        music: "Work Hard - fitness beats",
-        likes: 45600, comments: 1203, shares: 2341, views: 312000,
-        isDemo: true,
-        commentList: [
-          { user: "muscle_matt", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=muscle", text: "топ энергия", time: "1 ч." }
-        ]
-      },
-      {
-        id: "demo3",
-        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg",
-        user: "club_night",
-        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=club&backgroundColor=9b59b6",
-        desc: "Berlin after dark 🌙 #nightlife #queer #club",
-        music: "Techno Pulse - DJ Max",
-        likes: 28900, comments: 876, shares: 1540, views: 198000,
-        isDemo: true,
-        commentList: [
-          { user: "berlin_clubber", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=berlin", text: "атмосфера огонь", time: "4 ч." }
-        ]
-      },
-      {
-        id: "demo4",
-        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerJoyrides.jpg",
-        user: "summer_gay",
-        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=summer&backgroundColor=f39c12",
-        desc: "Летний вайб ☀️ #summer #gaylife #vibes",
-        music: "Sunny Days - chill beats",
-        likes: 18700, comments: 521, shares: 980, views: 145000,
-        isDemo: true,
-        commentList: []
-      },
-      {
-        id: "demo5",
-        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
-        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerMeltdowns.jpg",
-        user: "fashion_boi",
-        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=fashion&backgroundColor=e74c3c",
-        desc: "Outfit check перед тусовкой ✨ #fashion #ootd #gaystyle",
-        music: "Runway - fashion mix",
-        likes: 33400, comments: 1102, shares: 2100, views: 267000,
-        isDemo: true,
-        commentList: [
-          { user: "drag_diva_ru", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=drag", text: "какой стиль", time: "2 ч." }
-        ]
-      }
-    ];
-
-    const AVATAR_SEEDS = [
-      "gaytopuser", "coolguy1", "twink42", "bearstyle", "partyking",
-      "softboi", "muscleguy", "queerstar", "nightrider", "sunboy"
-    ];
-
-    let videos = [];
-    let currentUser = {
-      name: "GayTop User",
-      handle: "gaytop_king",
-      followers: 0,
-      following: 12,
-      totalLikes: 0,
-      avatarSeed: "gaytopuser"
-    };
-
-    let currentCommentsVideoId = null;
-    let botInterval = null;
-    let selectedFile = null;
-    let selectedAvatarSeed = "gaytopuser";
-    let globalMuted = true;
-
-    function init() {
-      const saved = localStorage.getItem("gaytop_videos_v3");
-      if (saved) {
-        try {
-          videos = JSON.parse(saved);
-          videos = videos.filter(v => !v.url.startsWith("blob:"));
-        } catch(e) {}
-      }
-
-      if (videos.length === 0) {
-        videos = JSON.parse(JSON.stringify(DEMO_VIDEOS));
-      }
-
-      const savedUser = localStorage.getItem("gaytop_user_v3");
-      if (savedUser) {
-        try { currentUser = JSON.parse(savedUser); } catch(e) {}
-      }
-
-      selectedAvatarSeed = currentUser.avatarSeed || "gaytopuser";
-      updateAvatarSrc();
-      renderFeed();
-      updateProfileStats();
-      startBots();
-    }
-
-    function getAvatarUrl(seed) {
-      return `https://api.dicebear.com/7.x/avataaars/svg?seed=${seed}&backgroundColor=fe2c55,25f4ee,9b59b6,e74c3c,f39c12`;
-    }
-
-    function updateAvatarSrc() {
-      const url = getAvatarUrl(currentUser.avatarSeed || "gaytopuser");
-      currentUser.avatar = url;
-      const img = document.getElementById("myAvatar");
-      if (img) img.src = url;
-    }
-
-    function save() {
-      const toSave = videos.filter(v => !v.url.startsWith("blob:"));
-      localStorage.setItem("gaytop_videos_v3", JSON.stringify(toSave));
-      localStorage.setItem("gaytop_user_v3", JSON.stringify(currentUser));
-    }
-
-    function renderFeed() {
-      const feed = document.getElementById("feed");
-      if (videos.length === 0) {
-        feed.innerHTML = `
-          <div class="empty-feed">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-            <div>Пока нет видео.<br>Загрузи первое!</div>
-          </div>`;
-        return;
-      }
-
-      feed.innerHTML = videos.map((v, i) => `
-        <div class="video-card" data-id="${v.id}">
-          <div class="video-loading" id="loading-${v.id}">
-            <div class="spinner"></div>
-          </div>
-          <div class="video-error" id="error-${v.id}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <div>Видео не загрузилось</div>
-            <small style="opacity:0.6">Попробуй другое или загрузи своё</small>
-          </div>
-          <video 
-            src="${v.url}" 
-            ${v.poster ? `poster="${v.poster}"` : ""}
-            loop 
-            playsinline 
-            muted 
-            preload="metadata"
-            data-id="${v.id}"
-            onloadeddata="onVideoLoaded('${v.id}')"
-            onerror="onVideoError('${v.id}')"
-          ></video>
-          <div class="video-overlay"></div>
-          <div class="side-actions">
-            <div class="avatar-btn" onclick="event.stopPropagation()">
-              <img src="${v.avatar}" alt="" />
-              <div class="follow-plus" onclick="followUser('${v.user}')">${ICONS.plus}</div>
-            </div>
-            <div class="action-btn ${v.liked ? "liked" : ""}" onclick="toggleLike('${v.id}')">
-              <div class="icon-wrap">${v.liked ? ICONS.heartFilled : ICONS.heart}</div>
-              <span id="likes-${v.id}">${formatNum(v.likes)}</span>
-            </div>
-            <div class="action-btn" onclick="openComments('${v.id}')">
-              <div class="icon-wrap">${ICONS.comment}</div>
-              <span id="comments-${v.id}">${formatNum(v.comments)}</span>
-            </div>
-            <div class="action-btn" onclick="shareVideo('${v.id}')">
-              <div class="icon-wrap">${ICONS.share}</div>
-              <span>${formatNum(v.shares || 0)}</span>
-            </div>
-          </div>
-          <div class="video-info">
-            <div class="username">
-              @${v.user}
-              ${v.isDemo ? ICONS.verified : ""}
-            </div>
-            <div class="description">${escapeHtml(v.desc)}</div>
-            <div class="music-bar">
-              ${ICONS.music}
-              <span>${escapeHtml(v.music || "Original Sound")}</span>
-            </div>
-          </div>
-          <button class="mute-btn" onclick="toggleMute(this, '${v.id}')" title="Звук">
-            ${globalMuted ? ICONS.volumeOff : ICONS.volumeOn}
-          </button>
-        </div>
-      `).join("");
-
-      setupIntersection();
-    }
-
-    function onVideoLoaded(id) {
-      const loading = document.getElementById("loading-" + id);
-      if (loading) loading.classList.add("hidden");
-    }
-
-    function onVideoError(id) {
-      const loading = document.getElementById("loading-" + id);
-      if (loading) loading.classList.add("hidden");
-      const err = document.getElementById("error-" + id);
-      if (err) err.classList.add("show");
-    }
-
-    function setupIntersection() {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          const video = entry.target.querySelector("video");
-          if (!video) return;
-          if (entry.isIntersecting) {
-            video.muted = globalMuted;
-            video.play().catch(() => {});
-            const id = entry.target.dataset.id;
-            const v = videos.find(x => x.id === id);
-            if (v) v.views = (v.views || 0) + Math.floor(Math.random() * 4) + 1;
-          } else {
-            video.pause();
-          }
-        });
-      }, { threshold: 0.55 });
-
-      document.querySelectorAll(".video-card").forEach(card => observer.observe(card));
-    }
-
-    function toggleMute(btn, id) {
-      globalMuted = !globalMuted;
-      document.querySelectorAll("#feed video").forEach(v => {
-        v.muted = globalMuted;
-      });
-      document.querySelectorAll(".mute-btn").forEach(b => {
-        b.innerHTML = globalMuted ? ICONS.volumeOff : ICONS.volumeOn;
-      });
-    }
-
-    function toggleLike(id) {
-      const v = videos.find(x => x.id === id);
-      if (!v) return;
-      v.liked = !v.liked;
-      v.likes += v.liked ? 1 : -1;
-      if (v.liked) currentUser.totalLikes++;
-      else currentUser.totalLikes = Math.max(0, currentUser.totalLikes - 1);
-
-      const card = document.querySelector(`.video-card[data-id="${id}"]`);
-      if (card) {
-        const btn = card.querySelector(".action-btn");
-        const wrap = btn.querySelector(".icon-wrap");
-        if (v.liked) {
-          btn.classList.add("liked");
-          wrap.innerHTML = ICONS.heartFilled;
-        } else {
-          btn.classList.remove("liked");
-          wrap.innerHTML = ICONS.heart;
-        }
-      }
-      const span = document.getElementById(`likes-${id}`);
-      if (span) span.textContent = formatNum(v.likes);
-      save();
-      updateProfileStats();
-    }
-
-    function followUser(username) {
-      currentUser.following++;
-      showToast(`Подписался на @${username}`);
-      updateProfileStats();
-      save();
-    }
-
-    function shareVideo(id) {
-      const v = videos.find(x => x.id === id);
-      if (v) {
-        v.shares = (v.shares || 0) + 1;
-        showToast("Ссылка скопирована");
-        save();
-      }
-    }
-
-    function openComments(id) {
-      currentCommentsVideoId = id;
-      const v = videos.find(x => x.id === id);
-      if (!v) return;
-      if (!v.commentList) v.commentList = [];
-
-      document.getElementById("commentsCount").textContent = `${v.comments} комментариев`;
-      renderComments(v);
-      document.getElementById("commentsModal").classList.add("active");
-    }
-
-    function closeComments() {
-      document.getElementById("commentsModal").classList.remove("active");
-      currentCommentsVideoId = null;
-    }
-
-    function renderComments(v) {
-      const list = document.getElementById("commentsList");
-      if (!v.commentList || v.commentList.length === 0) {
-        list.innerHTML = `<div style="text-align:center;color:#666;padding:40px 0;font-size:14px">Пока нет комментариев.<br>Будь первым!</div>`;
-        return;
-      }
-      list.innerHTML = v.commentList.map(c => `
-        <div class="comment">
-          <div class="comment-avatar"><img src="${c.avatar}" alt="" /></div>
-          <div class="comment-body">
-            <div class="comment-user">@${c.user}</div>
-            <div class="comment-text">${escapeHtml(c.text)}</div>
-            <div class="comment-time">${c.time}</div>
-          </div>
-        </div>
-      `).join("");
-      list.scrollTop = list.scrollHeight;
-    }
-
-    function sendComment() {
-      const input = document.getElementById("commentInput");
-      const text = input.value.trim();
-      if (!text || !currentCommentsVideoId) return;
-
-      const v = videos.find(x => x.id === currentCommentsVideoId);
-      if (!v) return;
-
-      if (!v.commentList) v.commentList = [];
-      v.commentList.push({
-        user: currentUser.handle,
-        avatar: currentUser.avatar,
-        text,
-        time: "только что"
-      });
-      v.comments++;
-      input.value = "";
-      const el = document.getElementById(`comments-${v.id}`);
-      if (el) el.textContent = formatNum(v.comments);
-      document.getElementById("commentsCount").textContent = `${v.comments} комментариев`;
-      renderComments(v);
-      save();
-    }
-
-    const uploadZone = document.getElementById("uploadZone");
-    const fileInput = document.getElementById("fileInput");
-    const uploadPreview = document.getElementById("uploadPreview");
-    const publishBtn = document.getElementById("publishBtn");
-
-    uploadZone.addEventListener("click", () => fileInput.click());
-    uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); uploadZone.classList.add("dragover"); });
-    uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
-    uploadZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      uploadZone.classList.remove("dragover");
-      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-    });
-    fileInput.addEventListener("change", () => {
-      if (fileInput.files[0]) handleFile(fileInput.files[0]);
-    });
-
-    function handleFile(file) {
-      if (!file.type.startsWith("video/")) {
-        showToast("Нужен видео-файл");
-        return;
-      }
-      selectedFile = file;
-      const url = URL.createObjectURL(file);
-      uploadPreview.src = url;
-      uploadPreview.style.display = "block";
-      uploadPreview.muted = false;
-      uploadPreview.play().catch(() => {});
-      publishBtn.disabled = false;
-    }
-
-    document.getElementById("publishBtn").addEventListener("click", () => {
-      if (!selectedFile) return;
-
-      const desc = document.getElementById("videoTitle").value.trim() || "Без описания";
-      const music = document.getElementById("videoMusic").value.trim() || "Original Sound - " + currentUser.handle;
-
-      const blobUrl = URL.createObjectURL(selectedFile);
-
-      const newVideo = {
-        id: "user_" + Date.now(),
-        url: blobUrl,
-        user: currentUser.handle,
-        avatar: currentUser.avatar,
-        desc,
-        music,
-        likes: 0,
-        comments: 0,
-        shares: 0,
-        views: 0,
-        liked: false,
-        commentList: [],
-        isUser: true
-      };
-
-      videos.unshift(newVideo);
-      save();
-      renderFeed();
-      updateProfileStats();
-      renderProfileGrid();
-
-      selectedFile = null;
-      uploadPreview.src = "";
-      uploadPreview.style.display = "none";
-      document.getElementById("videoTitle").value = "";
-      document.getElementById("videoMusic").value = "";
-      publishBtn.disabled = true;
-      fileInput.value = "";
-
-      switchTab("feed");
-      showToast("Видео опубликовано! Боты уже бегут...");
-    });
-
-    function updateProfileStats() {
-      document.getElementById("statFollowers").textContent = formatNum(currentUser.followers);
-      document.getElementById("statFollowing").textContent = formatNum(currentUser.following);
-      document.getElementById("statLikes").textContent = formatNum(currentUser.totalLikes);
-      document.getElementById("myName").textContent = currentUser.name;
-      document.getElementById("myHandle").textContent = "@" + currentUser.handle;
-      updateAvatarSrc();
-    }
-
-    function renderProfileGrid() {
-      const grid = document.getElementById("profileGrid");
-      const myVideos = videos.filter(v => v.isUser || v.user === currentUser.handle);
-      if (myVideos.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;font-size:14px">Нет видео</div>`;
-        return;
-      }
-      grid.innerHTML = myVideos.map(v => `
-        <div class="grid-item" onclick="openViewer('${v.id}')">
-          <video src="${v.url}" muted playsinline preload="metadata"></video>
-          <div class="grid-views">${ICONS.play} ${formatNum(v.views || 0)}</div>
-        </div>
-      `).join("");
-    }
-
-    function openViewer(id) {
-      const v = videos.find(x => x.id === id);
-      if (!v) return;
-      const modal = document.getElementById("viewerModal");
-      const video = document.getElementById("viewerVideo");
-      document.getElementById("viewerTitle").textContent = "@" + v.user;
-      video.src = v.url;
-      video.muted = false;
-      modal.classList.add("active");
-      video.play().catch(() => {});
-    }
-
-    function closeViewer() {
-      const modal = document.getElementById("viewerModal");
-      const video = document.getElementById("viewerVideo");
-      video.pause();
-      video.src = "";
-      modal.classList.remove("active");
-    }
-
-    function openEditProfile() {
-      document.getElementById("editName").value = currentUser.name;
-      document.getElementById("editHandle").value = currentUser.handle;
-      selectedAvatarSeed = currentUser.avatarSeed || "gaytopuser";
-
-      const choices = document.getElementById("avatarChoices");
-      choices.innerHTML = AVATAR_SEEDS.map(seed => `
-        <div class="avatar-choice ${seed === selectedAvatarSeed ? "selected" : ""}" data-seed="${seed}" onclick="selectAvatar('${seed}')">
-          <img src="${getAvatarUrl(seed)}" alt="" />
-        </div>
-      `).join("");
-
-      document.getElementById("editModal").classList.add("active");
-    }
-
-    function closeEditProfile() {
-      document.getElementById("editModal").classList.remove("active");
-    }
-
-    function selectAvatar(seed) {
-      selectedAvatarSeed = seed;
-      document.querySelectorAll(".avatar-choice").forEach(el => {
-        el.classList.toggle("selected", el.dataset.seed === seed);
-      });
-    }
-
-    function saveProfile() {
-      const name = document.getElementById("editName").value.trim() || "GayTop User";
-      let handle = document.getElementById("editHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "") || "gaytop_king";
-      if (handle.startsWith("@")) handle = handle.slice(1);
-
-      currentUser.name = name;
-      currentUser.handle = handle;
-      currentUser.avatarSeed = selectedAvatarSeed;
-      updateAvatarSrc();
-      updateProfileStats();
-      save();
-      closeEditProfile();
-      showToast("Профиль обновлён");
-    }
-
-    function startBots() {
-      if (botInterval) clearInterval(botInterval);
-
-      botInterval = setInterval(() => {
-        if (videos.length === 0) return;
-
-        const userVideos = videos.filter(v => v.isUser);
-        const target = userVideos.length > 0 && Math.random() > 0.25
-          ?
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Brawl Arena 3D</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1b1233;font-family:Impact,'Arial Black',sans-serif;color:#fff}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.stroke{text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 0 #000}
+#alive{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:26px;background:#0007;padding:4px 18px;border-radius:20px;border:3px solid #000}
+#ammo{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.pip{width:42px;height:14px;border-radius:7px;background:#333;border:3px solid #000;overflow:hidden}
+.pip i{display:block;height:100%;width:0;background:#ffb700}
+#sup{position:absolute;right:calc(8% + 10px);bottom:calc(30% + 10px);width:74px;height:74px;border-radius:50%;border:5px solid #000;background:#444;pointer-events:auto;overflow:hidden;font-size:18px;display:flex;align-items:center;justify-content:center}
+#sup i{position:absolute;left:0;bottom:0;width:100%;height:0;background:#ffd400;z-index:0}
+#sup b{position:relative;z-index:1}
+#sup.rdy{animation:p .5s infinite alternate;box-shadow:0 0 25px #ffd400}
+@keyframes p{to{transform:scale(1.12)}}
+.stick{position:absolute;width:130px;height:130px;border-radius:50%;background:#fff2;border:4px solid #fff5;display:none}
+.stick div{position:absolute;width:56px;height:56px;border-radius:50%;background:#fffb;left:37px;top:37px}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000a;pointer-events:auto;text-align:center}
+#msg h1{font-size:56px;color:#ffd400;margin-bottom:10px}
+#msg p{font-size:20px;margin:4px 20px;font-family:Arial,sans-serif;font-weight:bold}
+#msg button{margin-top:22px;font:inherit;font-size:34px;padding:10px 40px;border:5px solid #000;border-radius:14px;background:linear-gradient(#ffe14d,#ff9d00);color:#fff;box-shadow:0 6px 0 #000}
+#toast{position:absolute;top:60px;width:100%;text-align:center;font-size:22px;opacity:0;transition:opacity .3s}
+</style></head><body>
+<div id="hud">
+ <div id="alive" class="stroke">☠ 7</div>
+ <div id="toast" class="stroke"></div>
+ <div class="stick" id="sL"><div></div></div>
+ <div class="stick" id="sR"><div></div></div>
+ <div id="sup" class="stroke"><i></i><b>СУПЕР</b></div>
+ <div id="ammo"><div class="pip"><i></i></div><div class="pip"><i></i></div><div class="pip"><i></i></div></div>
+ <div id="msg"><h1 class="stroke" id="mt">BRAWL ARENA 3D</h1>
+  <p id="ms">Выживи среди 6 ботов! Левый стик — движение. Правый стик — прицел, отпусти — выстрел. Кусты прячут тебя. Ядовитый газ сжимает арену.</p>
+  <button id="go" class="stroke">ИГРАТЬ</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const HALF=24, PR=0.7;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x6ec6ff);scene.fog=new THREE.Fog(0x6ec6ff,40,80);
+const cam=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,0.1,200);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+scene.add(new THREE.HemisphereLight(0xffffff,0x5a7a3a,0.9));
+const sun=new THREE.DirectionalLight(0xfff2cc,0.9);sun.position.set(18,35,12);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);const sc=sun.shadow.camera;sc.left=-30;sc.right=30;sc.top=30;sc.bottom=-30;sc.far=100;scene.add(sun);
+
+const M=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+// floor checker
+(function(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+ for(let i=0;i<16;i++)for(let j=0;j<16;j++){g.fillStyle=(i+j)%2?'#e8c26a':'#f0cf80';g.fillRect(i*32,j*32,32,32)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(HALF*2+4,HALF*2+4),new THREE.MeshLambertMaterial({map:t}));
+ f.rotation.x=-Math.PI/2;f.receiveShadow=true;scene.add(f);
+ const out=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M(0x3d7a2e));out.rotation.x=-Math.PI/2;out.position.y=-0.05;scene.add(out);})();
+
+const walls=[],bushes=[];
+function addWall(x,z,w,d,h=2.2,col=0xb5651d){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(col));m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(w+.1,.25,d+.1),M(0xd98a3d));top.position.set(x,h+.1,z);scene.add(top);
+ walls.push({x,z,w,d,m,top});}
+function addBush(x,z,r=2){
+ const g=new THREE.Group();
+ for(let i=0;i<7;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(r*.5,10,8),M(i%2?0x2fb135:0x39c740));
+  s.position.set((Math.random()-.5)*r,.8+Math.random()*.4,(Math.random()-.5)*r);s.scale.y=1.2;s.castShadow=true;g.add(s);}
+ g.position.set(x,0,z);scene.add(g);bushes.push({x,z,r:r*.95,g});}
+// border
+const BW=HALF+1.5;
+addWall(0,-BW,BW*2+3,3,2.6,0x7a4a2a);addWall(0,BW,BW*2+3,3,2.6,0x7a4a2a);
+addWall(-BW,0,3,BW*2,2.6,0x7a4a2a);addWall(BW,0,3,BW*2,2.6,0x7a4a2a);
+const layout=[[0,0,3,3],[8,6,5,2],[-8,6,2,5],[8,-6,2,5],[-8,-6,5,2],[14,14,3,3],[-14,14,3,3],[14,-14,3,3],[-14,-14,3,3],[0,13,6,2],[0,-13,6,2],[16,0,2,6],[-16,0,2,6]];
+layout.forEach(l=>addWall(...l));
+[[5,10],[-5,-10],[-11,0],[11,0],[18,8],[-18,-8],[0,6],[0,-6],[-19,18],[19,-18],[-6,16],[6,-16]].forEach(b=>addBush(b[0],b[1],3.2));
+// props: crates
+for(let i=0;i<8;i++){const a=i/8*6.28;addWall(Math.cos(a)*10.5,Math.sin(a)*10.5,1.4,1.4,1.4,0xc99a4b);}
+
+// poison ring
+const gas=new THREE.Mesh(new THREE.CylinderGeometry(1,1,6,48,1,true),new THREE.MeshBasicMaterial({color:0x7cff3a,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));
+gas.position.y=3;scene.add(gas);
+let gasR=40;
+
+// brawler model
+function makeBrawler(col,skin){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CapsuleGeometry(.5,.7,4,10):new THREE.CylinderGeometry(.5,.55,1.3,10),M(col));
+ body.position.y=.95;body.castShadow=true;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.6,16,12),M(skin));head.position.y=1.9;head.castShadow=true;g.add(head);
+ const hat=new THREE.Mesh(new THREE.SphereGeometry(.64,16,8,0,6.28,0,1.2),M(col===0xff4d4d?0x8a1f1f:0x222222));hat.position.y=2.0;g.add(hat);
+ const eyeM=new THREE.MeshBasicMaterial({color:0x111111});
+ [-.2,.2].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),eyeM);e.position.set(x,1.9,.54);g.add(e)});
+ const gun=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,1.1),M(0x333333));gun.position.set(.5,1.1,.6);gun.castShadow=true;g.add(gun);
+ const sh=new THREE.Mesh(new THREE.CircleGeometry(.8,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3}));
+ sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);
+ // hp bar
+ const bar=new THREE.Group();
+ const bg=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.3),new THREE.MeshBasicMaterial({color:0}));
+ const fg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.2),new THREE.MeshBasicMaterial({color:0x44ff44}));
+ fg.position.z=.01;bar.add(bg,fg);bar.position.y=3.1;g.add(bar);
+ g.userData={body,head,bar,fg,mats:[body.material,head.material]};
+ scene.add(g);return g;}
+
+const COLS=[0xff4d4d,0x4d8dff,0xb04dff,0xff9d2e,0x2ee6b8,0xff5fc1,0xe6e62e];
+let ents=[],bullets=[],player,T=0,over=false,running=false;
+function spawnPoints(){const p=[];for(let i=0;i<7;i++){const a=i/7*6.28+.4;p.push([Math.cos(a)*19,Math.sin(a)*19]);}return p;}
+function mk(i,isP){
+ const sp=spawnPoints()[i];
+ const g=makeBrawler(isP?0x3ad06a:COLS[i%7],isP?0xffd6a0:0xf1c27d);
+ const e={g,x:sp[0],z:sp[1],hp:3800,max:3800,ammo:3,ammoT:0,sup:0,ang:0,isP,alive:true,ai:{t:0,sx:1,fire:0,tx:0,tz:0},flash:0,name:isP?'Ты':'Бот '+i};
+ g.position.set(e.x,0,e.z);return e;}
+function reset(){
+ ents.forEach(e=>scene.remove(e.g));bullets.forEach(b=>scene.remove(b.m));ents=[];bullets=[];
+ for(let i=0;i<7;i++)ents.push(mk(i,i===0));player=ents[0];T=0;gasR=40;over=false;updHUD();}
+function inBush(e){return bushes.some(b=>(e.x-b.x)**2+(e.z-b.z)**2<b.r*b.r);}
+function collide(e,r){
+ for(const w of walls){const cx=Math.max(w.x-w.w/2,Math.min(e.x,w.x+w.w/2)),cz=Math.max(w.z-w.d/2,Math.min(e.z,w.z+w.d/2));
+  let dx=e.x-cx,dz=e.z-cz,d=Math.hypot(dx,dz);
+  if(d<r){if(d<1e-4){dx=1;dz=0;d=1}const k=(r-d)/d;e.x+=dx*k;e.z+=dz*k;}}}
+function shoot(e,ang,sup){
+ const n=sup?11:5,spread=sup?1.0:.5,dmg=sup?520:420,range=sup?13:10;
+ for(let i=0;i<n;i++){const a=ang+(i/(n-1)-.5)*spread+(Math.random()-.5)*.06;
+  const m=new THREE.Mesh(new THREE.SphereGeometry(sup?.28:.2,8,6),new THREE.MeshBasicMaterial({color:sup?0xffd400:0xfff0a0}));
+  m.position.set(e.x+Math.sin(a)*.9,1.2,e.z+Math.cos(a)*.9);scene.add(m);
+  bullets.push({m,x:m.position.x,z:m.position.z,dx:Math.sin(a),dz:Math.cos(a),sp:24+Math.random()*3,life:range/26,dmg,o:e,r:sup?.5:.35});}
+ e.recoil=.15;}
+function hurt(e,d,by){
+ if(!e.alive)return;e.hp-=d;e.flash=.12;
+ if(by&&by.alive){by.sup=Math.min(1,by.sup+d/9000*2.2);}
+ if(e.hp<=0){e.alive=false;e.g.visible=false;boom(e.x,e.z);
+  if(by===player&&e!==player)toast('Нокаут! '+e.name);
+  updHUD();checkEnd();}}
+const sparks=[];
+function boom(x,z){for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.25),new THREE.MeshBasicMaterial({color:[0xffd400,0xff6a00,0xffffff][i%3]}));
+ m.position.set(x,1,z);scene.add(m);const a=Math.random()*6.28;sparks.push({m,vx:Math.cos(a)*(3+Math.random()*4),vz:Math.sin(a)*(3+Math.random()*4),vy:4+Math.random()*4,l:.7});}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=
