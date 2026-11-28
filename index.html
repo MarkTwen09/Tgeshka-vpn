@@ -11,20 +11,13 @@
   <style>
     :root {
       --bg: #000;
-      --surface: #121212;
       --pink: #fe2c55;
       --cyan: #25f4ee;
       --text: #fff;
       --muted: #a0a0a0;
-      --card: #1a1a1a;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       background: var(--bg);
@@ -47,18 +40,15 @@
 
     .top-bar {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       z-index: 50;
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 14px 16px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
       pointer-events: none;
     }
-
     .top-bar * { pointer-events: auto; }
 
     .logo {
@@ -76,53 +66,29 @@
     }
 
     .logo-icon {
-      width: 28px;
-      height: 28px;
+      width: 28px; height: 28px;
       border-radius: 8px;
       background: linear-gradient(135deg, var(--cyan), var(--pink));
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 16px;
-      color: #000;
-      -webkit-text-fill-color: #000;
+      font-weight: 800; font-size: 16px;
+      color: #000; -webkit-text-fill-color: #000;
     }
 
-    .top-actions {
-      display: flex;
-      gap: 18px;
-      align-items: center;
-    }
-
-    .top-actions button {
-      background: none;
-      border: none;
-      color: #fff;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .top-actions svg {
-      width: 22px;
-      height: 22px;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
-    }
+    .top-actions { display: flex; gap: 18px; align-items: center; }
+    .top-actions button { background: none; border: none; color: #fff; cursor: pointer; padding: 4px; }
+    .top-actions svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
 
     #feed {
-      height: 100%;
-      width: 100%;
+      height: 100%; width: 100%;
       overflow-y: scroll;
       scroll-snap-type: y mandatory;
       -webkit-overflow-scrolling: touch;
     }
-
     #feed::-webkit-scrollbar { display: none; }
 
     .video-card {
-      height: 100%;
-      width: 100%;
+      height: 100%; width: 100%;
       position: relative;
       scroll-snap-align: start;
       background: #0a0a0a;
@@ -130,77 +96,49 @@
     }
 
     .video-card video {
-      width: 100%;
-      height: 100%;
+      width: 100%; height: 100%;
       object-fit: cover;
       background: #000;
     }
 
     .video-overlay {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 35%, transparent 65%, rgba(0,0,0,0.45) 100%);
       pointer-events: none;
     }
 
     .side-actions {
       position: absolute;
-      right: 10px;
-      bottom: 118px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
+      right: 10px; bottom: 118px;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 16px;
       z-index: 20;
     }
 
     .action-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 3px;
       cursor: pointer;
       transition: transform 0.12s;
       user-select: none;
     }
-
     .action-btn:active { transform: scale(0.88); }
 
     .action-btn .icon-wrap {
-      width: 48px;
-      height: 48px;
+      width: 48px; height: 48px;
       border-radius: 50%;
       background: rgba(255,255,255,0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       backdrop-filter: blur(4px);
     }
+    .action-btn svg { width: 26px; height: 26px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+    .action-btn span { font-size: 12px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
 
-    .action-btn svg {
-      width: 26px;
-      height: 26px;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-    }
-
-    .action-btn span {
-      font-size: 12px;
-      font-weight: 600;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    }
-
-    .action-btn.liked .icon-wrap {
-      background: rgba(254,44,85,0.25);
-    }
-
-    .action-btn.liked svg {
-      fill: var(--pink);
-      stroke: var(--pink);
-    }
+    .action-btn.liked .icon-wrap { background: rgba(254,44,85,0.25); }
+    .action-btn.liked svg { fill: var(--pink); stroke: var(--pink); }
 
     .avatar-btn {
-      width: 52px;
-      height: 52px;
+      width: 52px; height: 52px;
       border-radius: 50%;
       border: 2px solid #fff;
       overflow: hidden;
@@ -208,60 +146,36 @@
       position: relative;
       box-shadow: 0 2px 8px rgba(0,0,0,0.4);
     }
-
-    .avatar-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
 
     .follow-plus {
       position: absolute;
-      bottom: -5px;
-      left: 50%;
+      bottom: -5px; left: 50%;
       transform: translateX(-50%);
       background: var(--pink);
-      width: 22px;
-      height: 22px;
+      width: 22px; height: 22px;
       border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       border: 2px solid #000;
       cursor: pointer;
     }
-
-    .follow-plus svg {
-      width: 12px;
-      height: 12px;
-    }
+    .follow-plus svg { width: 12px; height: 12px; }
 
     .video-info {
       position: absolute;
-      left: 14px;
-      bottom: 88px;
-      right: 78px;
+      left: 14px; bottom: 88px; right: 78px;
       z-index: 20;
     }
 
     .username {
-      font-weight: 700;
-      font-size: 16px;
+      font-weight: 700; font-size: 16px;
       margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      display: flex; align-items: center; gap: 6px;
     }
-
-    .username .verified {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-    }
+    .username .verified { width: 15px; height: 15px; flex-shrink: 0; }
 
     .description {
-      font-size: 14px;
-      line-height: 1.4;
+      font-size: 14px; line-height: 1.4;
       margin-bottom: 8px;
       display: -webkit-box;
       -webkit-line-clamp: 3;
@@ -270,87 +184,66 @@
     }
 
     .music-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      opacity: 0.92;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; opacity: 0.92;
     }
+    .music-bar .disc { width: 16px; height: 16px; animation: spin 3s linear infinite; }
 
-    .music-bar .disc {
-      width: 16px;
-      height: 16px;
-      animation: spin 3s linear infinite;
-    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .mute-btn {
+      position: absolute;
+      right: 14px; bottom: 88px;
+      z-index: 25;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.55);
+      border: none;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
     }
+    .mute-btn svg { width: 18px; height: 18px; }
 
     .bottom-nav {
       position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: 0; left: 0; right: 0;
       height: 58px;
       background: rgba(0,0,0,0.94);
       border-top: 1px solid #222;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
+      display: flex; justify-content: space-around; align-items: center;
       z-index: 60;
       padding-bottom: env(safe-area-inset-bottom);
     }
 
     .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 11px;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 6px 10px;
-      background: none;
-      border: none;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 2px;
+      font-size: 11px; color: var(--muted);
+      cursor: pointer; padding: 6px 10px;
+      background: none; border: none;
       font-family: inherit;
     }
-
     .nav-item.active { color: #fff; }
     .nav-item svg { width: 24px; height: 24px; }
 
     .nav-item.upload {
       background: linear-gradient(135deg, var(--cyan), var(--pink));
-      width: 46px;
-      height: 32px;
+      width: 46px; height: 32px;
       border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #000;
-      margin-top: -2px;
-      padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #000; margin-top: -2px; padding: 0;
     }
-
-    .nav-item.upload svg {
-      width: 22px;
-      height: 22px;
-      stroke-width: 2.5;
-    }
+    .nav-item.upload svg { width: 22px; height: 22px; stroke-width: 2.5; }
 
     .screen {
       display: none;
-      height: 100%;
-      width: 100%;
-      position: absolute;
-      top: 0;
-      left: 0;
-      background: #000;
-      z-index: 40;
+      height: 100%; width: 100%;
+      position: absolute; top: 0; left: 0;
+      background: #000; z-index: 40;
       overflow-y: auto;
     }
-
     .screen.active { display: block; }
 
     .profile-header {
@@ -360,45 +253,29 @@
 
     .profile-avatar-wrap {
       position: relative;
-      width: 100px;
-      height: 100px;
+      width: 100px; height: 100px;
       margin: 0 auto 14px;
     }
 
     .profile-avatar {
-      width: 100px;
-      height: 100px;
+      width: 100px; height: 100px;
       border-radius: 50%;
       border: 3px solid var(--pink);
       overflow: hidden;
     }
-
-    .profile-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
     .profile-name {
       font-family: 'Syne', sans-serif;
-      font-size: 22px;
-      font-weight: 800;
+      font-size: 22px; font-weight: 800;
       margin-bottom: 2px;
     }
-
-    .profile-handle {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 16px;
-    }
+    .profile-handle { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
 
     .profile-stats {
-      display: flex;
-      justify-content: center;
-      gap: 36px;
+      display: flex; justify-content: center; gap: 36px;
       margin-bottom: 18px;
     }
-
     .stat { text-align: center; }
     .stat-num { font-weight: 700; font-size: 18px; }
     .stat-label { font-size: 12px; color: var(--muted); }
@@ -409,14 +286,9 @@
       color: #fff;
       padding: 10px 28px;
       border-radius: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: background 0.15s;
+      font-weight: 600; font-size: 14px;
+      cursor: pointer; font-family: inherit;
     }
-
-    .edit-btn:hover { background: #333; }
 
     .profile-grid {
       display: grid;
@@ -430,135 +302,88 @@
       background: #1a1a1a;
       position: relative;
       overflow: hidden;
+      cursor: pointer;
     }
-
-    .grid-item video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .grid-item video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .grid-item:active { opacity: 0.85; }
 
     .grid-views {
       position: absolute;
-      bottom: 6px;
-      left: 6px;
-      font-size: 12px;
-      font-weight: 600;
+      bottom: 6px; left: 6px;
+      font-size: 12px; font-weight: 600;
       text-shadow: 0 1px 2px #000;
-      display: flex;
-      align-items: center;
-      gap: 3px;
+      display: flex; align-items: center; gap: 3px;
     }
-
     .grid-views svg { width: 12px; height: 12px; }
 
     .upload-screen {
       padding: 64px 20px 100px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      display: flex; flex-direction: column; align-items: center;
     }
 
     .upload-title {
       font-family: 'Syne', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
+      font-size: 24px; font-weight: 800;
       margin-bottom: 24px;
     }
 
     .upload-zone {
-      width: 100%;
-      max-width: 300px;
+      width: 100%; max-width: 300px;
       aspect-ratio: 9/16;
       border: 2px dashed #444;
       border-radius: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      cursor: pointer;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px; cursor: pointer;
       transition: border-color 0.2s, background 0.2s;
       background: #111;
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
     }
-
     .upload-zone:hover, .upload-zone.dragover {
       border-color: var(--pink);
       background: #161616;
     }
-
-    .upload-zone svg {
-      width: 48px;
-      height: 48px;
-      stroke: var(--muted);
-    }
-
-    .upload-zone p {
-      color: var(--muted);
-      font-size: 14px;
-      text-align: center;
-      padding: 0 20px;
-    }
+    .upload-zone svg { width: 48px; height: 48px; stroke: var(--muted); }
+    .upload-zone p { color: var(--muted); font-size: 14px; text-align: center; padding: 0 20px; }
 
     .upload-preview {
-      position: absolute;
-      inset: 0;
-      object-fit: cover;
-      display: none;
+      position: absolute; inset: 0;
+      object-fit: cover; display: none;
     }
 
     .upload-form {
-      width: 100%;
-      max-width: 300px;
+      width: 100%; max-width: 300px;
       margin-top: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      display: flex; flex-direction: column; gap: 12px;
     }
-
     .upload-form input {
       background: #1a1a1a;
       border: 1px solid #333;
       border-radius: 10px;
       padding: 13px 14px;
-      color: #fff;
-      font-size: 15px;
-      width: 100%;
-      outline: none;
+      color: #fff; font-size: 15px;
+      width: 100%; outline: none;
       font-family: inherit;
     }
-
     .upload-form input:focus { border-color: var(--pink); }
 
     .publish-btn {
       background: linear-gradient(90deg, var(--cyan), var(--pink));
-      border: none;
-      color: #000;
-      font-weight: 700;
-      font-size: 16px;
-      padding: 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      margin-top: 6px;
+      border: none; color: #000;
+      font-weight: 700; font-size: 16px;
+      padding: 14px; border-radius: 10px;
+      cursor: pointer; margin-top: 6px;
       font-family: inherit;
     }
-
-    .publish-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .publish-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .modal {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: rgba(0,0,0,0.72);
       z-index: 100;
       display: none;
       align-items: flex-end;
     }
-
     .modal.active { display: flex; }
 
     .comments-sheet, .edit-sheet {
@@ -566,15 +391,10 @@
       width: 100%;
       max-height: 70%;
       border-radius: 18px 18px 0 0;
-      display: flex;
-      flex-direction: column;
+      display: flex; flex-direction: column;
       animation: slideUp 0.28s ease;
     }
-
-    .edit-sheet {
-      max-height: 85%;
-      padding-bottom: 20px;
-    }
+    .edit-sheet { max-height: 85%; padding-bottom: 20px; }
 
     @keyframes slideUp {
       from { transform: translateY(100%); }
@@ -584,208 +404,108 @@
     .sheet-header {
       padding: 16px 18px;
       border-bottom: 1px solid #2a2a2a;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 15px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 600; font-size: 15px;
     }
-
-    .sheet-header button {
-      background: none;
-      border: none;
-      color: #fff;
-      cursor: pointer;
-      padding: 4px;
-    }
-
+    .sheet-header button { background: none; border: none; color: #fff; cursor: pointer; padding: 4px; }
     .sheet-header svg { width: 20px; height: 20px; }
 
     .comments-list {
-      flex: 1;
-      overflow-y: auto;
+      flex: 1; overflow-y: auto;
       padding: 14px 16px;
     }
 
-    .comment {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
+    .comment { display: flex; gap: 10px; margin-bottom: 16px; }
     .comment-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: #333;
-      flex-shrink: 0;
-      overflow: hidden;
+      width: 36px; height: 36px;
+      border-radius: 50%; background: #333;
+      flex-shrink: 0; overflow: hidden;
     }
-
-    .comment-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
+    .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .comment-body { flex: 1; }
-
-    .comment-user {
-      font-weight: 600;
-      font-size: 13px;
-      margin-bottom: 2px;
-    }
-
-    .comment-text {
-      font-size: 14px;
-      line-height: 1.4;
-      color: #ddd;
-    }
-
-    .comment-time {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
+    .comment-user { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+    .comment-text { font-size: 14px; line-height: 1.4; color: #ddd; }
+    .comment-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     .comment-input-bar {
       padding: 10px 12px 14px;
       border-top: 1px solid #2a2a2a;
-      display: flex;
-      gap: 10px;
-      align-items: center;
+      display: flex; gap: 10px; align-items: center;
     }
-
     .comment-input-bar input {
-      flex: 1;
-      background: #2a2a2a;
-      border: none;
-      border-radius: 22px;
-      padding: 11px 16px;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
+      flex: 1; background: #2a2a2a;
+      border: none; border-radius: 22px;
+      padding: 11px 16px; color: #fff;
+      font-size: 14px; outline: none;
       font-family: inherit;
     }
-
-    .send-btn {
-      background: none;
-      border: none;
-      color: var(--pink);
-      cursor: pointer;
-      padding: 4px;
-    }
-
+    .send-btn { background: none; border: none; color: var(--pink); cursor: pointer; padding: 4px; }
     .send-btn svg { width: 22px; height: 22px; }
 
     .edit-form {
       padding: 20px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      display: flex; flex-direction: column; gap: 14px;
     }
-
-    .edit-form label {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: -6px;
-    }
-
+    .edit-form label { font-size: 13px; color: var(--muted); margin-bottom: -6px; }
     .edit-form input {
-      background: #252525;
-      border: 1px solid #333;
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: #fff;
-      font-size: 15px;
-      outline: none;
+      background: #252525; border: 1px solid #333;
+      border-radius: 10px; padding: 12px 14px;
+      color: #fff; font-size: 15px; outline: none;
       font-family: inherit;
     }
-
     .edit-form input:focus { border-color: var(--pink); }
 
-    .avatar-choices {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-
+    .avatar-choices { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
     .avatar-choice {
-      width: 52px;
-      height: 52px;
+      width: 52px; height: 52px;
       border-radius: 50%;
       border: 2px solid transparent;
-      overflow: hidden;
-      cursor: pointer;
-      transition: border-color 0.15s;
+      overflow: hidden; cursor: pointer;
     }
-
     .avatar-choice.selected { border-color: var(--pink); }
     .avatar-choice img { width: 100%; height: 100%; object-fit: cover; }
 
     .save-profile-btn {
       background: linear-gradient(90deg, var(--cyan), var(--pink));
-      border: none;
-      color: #000;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 13px;
-      border-radius: 10px;
-      cursor: pointer;
-      margin-top: 8px;
+      border: none; color: #000;
+      font-weight: 700; font-size: 15px;
+      padding: 13px; border-radius: 10px;
+      cursor: pointer; margin-top: 8px;
       font-family: inherit;
     }
 
     .toast {
       position: absolute;
-      top: 72px;
-      left: 50%;
+      top: 72px; left: 50%;
       transform: translateX(-50%);
       background: rgba(28,28,28,0.96);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      z-index: 200;
-      opacity: 0;
+      color: #fff; padding: 10px 18px;
+      border-radius: 10px; font-size: 14px;
+      z-index: 200; opacity: 0;
       transition: opacity 0.25s;
-      pointer-events: none;
-      white-space: nowrap;
+      pointer-events: none; white-space: nowrap;
       box-shadow: 0 4px 16px rgba(0,0,0,0.4);
     }
-
     .toast.show { opacity: 1; }
 
     .empty-feed {
       height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      color: var(--muted);
-      padding: 40px;
-      text-align: center;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px; color: var(--muted);
+      padding: 40px; text-align: center;
     }
-
     .empty-feed svg { width: 64px; height: 64px; opacity: 0.35; }
 
     .bot-badge {
       position: absolute;
-      top: 72px;
-      right: 12px;
+      top: 72px; right: 12px;
       background: rgba(254,44,85,0.92);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 14px;
-      z-index: 30;
-      display: none;
+      color: #fff; font-size: 11px; font-weight: 600;
+      padding: 5px 11px; border-radius: 14px;
+      z-index: 30; display: none;
       box-shadow: 0 2px 10px rgba(254,44,85,0.4);
     }
-
     .bot-badge.show { display: block; animation: pulse 1.5s infinite; }
 
     @keyframes pulse {
@@ -794,24 +514,62 @@
     }
 
     .video-loading {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0a0a0a;
-      z-index: 5;
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #0a0a0a; z-index: 5;
     }
-
     .video-loading.hidden { display: none; }
 
     .spinner {
-      width: 36px;
-      height: 36px;
+      width: 36px; height: 36px;
       border: 3px solid #333;
       border-top-color: var(--pink);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
+    }
+
+    .video-error {
+      position: absolute; inset: 0;
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: #111; z-index: 6;
+      color: var(--muted); text-align: center;
+      padding: 20px; gap: 10px;
+    }
+    .video-error.show { display: flex; }
+    .video-error svg { width: 40px; height: 40px; opacity: 0.5; }
+
+    .viewer-modal {
+      position: absolute; inset: 0;
+      background: #000;
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+    }
+    .viewer-modal.active { display: flex; }
+
+    .viewer-header {
+      position: absolute; top: 0; left: 0; right: 0;
+      z-index: 10;
+      padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+    }
+    .viewer-header button {
+      background: none; border: none; color: #fff;
+      cursor: pointer; padding: 4px;
+    }
+    .viewer-header svg { width: 24px; height: 24px; }
+    .viewer-header span { font-weight: 600; font-size: 15px; }
+
+    .viewer-video-wrap {
+      flex: 1; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .viewer-video-wrap video {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      background: #000;
     }
   </style>
 </head>
@@ -879,6 +637,18 @@
         <button class="edit-btn" onclick="openEditProfile()">Редактировать профиль</button>
       </div>
       <div class="profile-grid" id="profileGrid"></div>
+    </div>
+
+    <div class="viewer-modal" id="viewerModal">
+      <div class="viewer-header">
+        <button onclick="closeViewer()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <span id="viewerTitle">Видео</span>
+      </div>
+      <div class="viewer-video-wrap">
+        <video id="viewerVideo" controls playsinline loop></video>
+      </div>
     </div>
 
     <div class="modal" id="commentsModal">
@@ -953,7 +723,9 @@
       plus: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
       music: `<svg class="disc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`,
       verified: `<svg class="verified" viewBox="0 0 24 24" fill="#25f4ee"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10" fill="none" stroke="#25f4ee" stroke-width="2"/></svg>`,
-      play: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>`
+      play: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+      volumeOn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      volumeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`
     };
 
     const BOT_NAMES = [
@@ -968,8 +740,8 @@
       "огонь 🔥🔥", "это просто шедевр", "пересматриваю уже третий раз",
       "нужно больше такого контента", "топ энергия", "я влюбился, серьёзно",
       "где взять такого парня?", "живой вообще?", "лучшее видео за сегодня",
-      "боги, это слишком хорошо", "gay icon behaviour", "мы такое обожаем",
-      "ещё, ещё, ещё пожалуйста", "это мой тип на 100%", "queen shit honestly",
+      "боги, это слишком хорошо", "мы такое обожаем",
+      "ещё, ещё, ещё пожалуйста", "это мой тип на 100%",
       "подписался сразу же", "алгоритм, запомни это", "шедевр, 10 из 10",
       "хочу такое же видео", "какой красивый", "вау, это реально?",
       "просто вайб ✨", "зашёл и остался", "это попало в рекомендации правильно",
@@ -982,86 +754,68 @@
     const DEMO_VIDEOS = [
       {
         id: "demo1",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-        poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg",
+        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg",
         user: "pride_vibes",
         avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=pride&backgroundColor=25f4ee",
         desc: "Когда наконец вышел из шкафа 🏳️‍🌈 #comingout #gay #pride",
         music: "Original Sound - pride_vibes",
-        likes: 12840,
-        comments: 342,
-        shares: 891,
-        views: 89400,
+        likes: 12840, comments: 342, shares: 891, views: 89400,
         isDemo: true,
         commentList: [
           { user: "twink_moscow", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=twink_moscow", text: "огонь 🔥🔥", time: "2 ч." },
-          { user: "pride_queen_ru", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=pride_queen", text: "это просто шедевр", time: "5 ч." },
-          { user: "soft_boi_msk", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=softboi", text: "пересматриваю уже третий раз", time: "8 ч." }
+          { user: "pride_queen_ru", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=pride_queen", text: "это просто шедевр", time: "5 ч." }
         ]
       },
       {
         id: "demo2",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-        poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg",
+        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg",
         user: "gym_twink",
         avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=gym&backgroundColor=fe2c55",
         desc: "Leg day never skips 💪 #gym #gains #gayfitness",
         music: "Work Hard - fitness beats",
-        likes: 45600,
-        comments: 1203,
-        shares: 2341,
-        views: 312000,
+        likes: 45600, comments: 1203, shares: 2341, views: 312000,
         isDemo: true,
         commentList: [
-          { user: "muscle_matt", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=muscle", text: "топ энергия", time: "1 ч." },
-          { user: "gym_bear_ru", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bear", text: "нужно больше такого контента", time: "3 ч." }
+          { user: "muscle_matt", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=muscle", text: "топ энергия", time: "1 ч." }
         ]
       },
       {
         id: "demo3",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-        poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg",
+        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg",
         user: "club_night",
         avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=club&backgroundColor=9b59b6",
         desc: "Berlin after dark 🌙 #nightlife #queer #club",
         music: "Techno Pulse - DJ Max",
-        likes: 28900,
-        comments: 876,
-        shares: 1540,
-        views: 198000,
+        likes: 28900, comments: 876, shares: 1540, views: 198000,
         isDemo: true,
         commentList: [
-          { user: "berlin_clubber", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=berlin", text: "атмосфера огонь", time: "4 ч." },
-          { user: "rave_prince", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=rave", text: "такой вайб мне нужен", time: "6 ч." }
+          { user: "berlin_clubber", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=berlin", text: "атмосфера огонь", time: "4 ч." }
         ]
       },
       {
         id: "demo4",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-        poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerJoyrides.jpg",
+        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerJoyrides.jpg",
         user: "summer_gay",
         avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=summer&backgroundColor=f39c12",
         desc: "Летний вайб ☀️ #summer #gaylife #vibes",
         music: "Sunny Days - chill beats",
-        likes: 18700,
-        comments: 521,
-        shares: 980,
-        views: 145000,
+        likes: 18700, comments: 521, shares: 980, views: 145000,
         isDemo: true,
         commentList: []
       },
       {
         id: "demo5",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
-        poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerMeltdowns.jpg",
+        url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+        poster: "https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerMeltdowns.jpg",
         user: "fashion_boi",
         avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=fashion&backgroundColor=e74c3c",
         desc: "Outfit check перед тусовкой ✨ #fashion #ootd #gaystyle",
         music: "Runway - fashion mix",
-        likes: 33400,
-        comments: 1102,
-        shares: 2100,
-        views: 267000,
+        likes: 33400, comments: 1102, shares: 2100, views: 267000,
         isDemo: true,
         commentList: [
           { user: "drag_diva_ru", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=drag", text: "какой стиль", time: "2 ч." }
@@ -1088,9 +842,10 @@
     let botInterval = null;
     let selectedFile = null;
     let selectedAvatarSeed = "gaytopuser";
+    let globalMuted = true;
 
     function init() {
-      const saved = localStorage.getItem("gaytop_videos_v2");
+      const saved = localStorage.getItem("gaytop_videos_v3");
       if (saved) {
         try {
           videos = JSON.parse(saved);
@@ -1102,7 +857,7 @@
         videos = JSON.parse(JSON.stringify(DEMO_VIDEOS));
       }
 
-      const savedUser = localStorage.getItem("gaytop_user_v2");
+      const savedUser = localStorage.getItem("gaytop_user_v3");
       if (savedUser) {
         try { currentUser = JSON.parse(savedUser); } catch(e) {}
       }
@@ -1127,8 +882,8 @@
 
     function save() {
       const toSave = videos.filter(v => !v.url.startsWith("blob:"));
-      localStorage.setItem("gaytop_videos_v2", JSON.stringify(toSave));
-      localStorage.setItem("gaytop_user_v2", JSON.stringify(currentUser));
+      localStorage.setItem("gaytop_videos_v3", JSON.stringify(toSave));
+      localStorage.setItem("gaytop_user_v3", JSON.stringify(currentUser));
     }
 
     function renderFeed() {
@@ -1147,16 +902,21 @@
           <div class="video-loading" id="loading-${v.id}">
             <div class="spinner"></div>
           </div>
+          <div class="video-error" id="error-${v.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>Видео не загрузилось</div>
+            <small style="opacity:0.6">Попробуй другое или загрузи своё</small>
+          </div>
           <video 
             src="${v.url}" 
             ${v.poster ? `poster="${v.poster}"` : ""}
             loop 
             playsinline 
             muted 
-            preload="auto"
-            ${i === 0 ? "autoplay" : ""}
-            onloadeddata="document.getElementById('loading-${v.id}')?.classList.add('hidden')"
-            onerror="this.style.background='#111'"
+            preload="metadata"
+            data-id="${v.id}"
+            onloadeddata="onVideoLoaded('${v.id}')"
+            onerror="onVideoError('${v.id}')"
           ></video>
           <div class="video-overlay"></div>
           <div class="side-actions">
@@ -1188,10 +948,25 @@
               <span>${escapeHtml(v.music || "Original Sound")}</span>
             </div>
           </div>
+          <button class="mute-btn" onclick="toggleMute(this, '${v.id}')" title="Звук">
+            ${globalMuted ? ICONS.volumeOff : ICONS.volumeOn}
+          </button>
         </div>
       `).join("");
 
       setupIntersection();
+    }
+
+    function onVideoLoaded(id) {
+      const loading = document.getElementById("loading-" + id);
+      if (loading) loading.classList.add("hidden");
+    }
+
+    function onVideoError(id) {
+      const loading = document.getElementById("loading-" + id);
+      if (loading) loading.classList.add("hidden");
+      const err = document.getElementById("error-" + id);
+      if (err) err.classList.add("show");
     }
 
     function setupIntersection() {
@@ -1200,13 +975,11 @@
           const video = entry.target.querySelector("video");
           if (!video) return;
           if (entry.isIntersecting) {
-            video.muted = true;
+            video.muted = globalMuted;
             video.play().catch(() => {});
             const id = entry.target.dataset.id;
             const v = videos.find(x => x.id === id);
-            if (v) {
-              v.views = (v.views || 0) + Math.floor(Math.random() * 4) + 1;
-            }
+            if (v) v.views = (v.views || 0) + Math.floor(Math.random() * 4) + 1;
           } else {
             video.pause();
           }
@@ -1214,6 +987,16 @@
       }, { threshold: 0.55 });
 
       document.querySelectorAll(".video-card").forEach(card => observer.observe(card));
+    }
+
+    function toggleMute(btn, id) {
+      globalMuted = !globalMuted;
+      document.querySelectorAll("#feed video").forEach(v => {
+        v.muted = globalMuted;
+      });
+      document.querySelectorAll(".mute-btn").forEach(b => {
+        b.innerHTML = globalMuted ? ICONS.volumeOff : ICONS.volumeOn;
+      });
     }
 
     function toggleLike(id) {
@@ -1282,9 +1065,7 @@
       }
       list.innerHTML = v.commentList.map(c => `
         <div class="comment">
-          <div class="comment-avatar">
-            <img src="${c.avatar}" alt="" />
-          </div>
+          <div class="comment-avatar"><img src="${c.avatar}" alt="" /></div>
           <div class="comment-body">
             <div class="comment-user">@${c.user}</div>
             <div class="comment-text">${escapeHtml(c.text)}</div>
@@ -1345,6 +1126,7 @@
       const url = URL.createObjectURL(file);
       uploadPreview.src = url;
       uploadPreview.style.display = "block";
+      uploadPreview.muted = false;
       uploadPreview.play().catch(() => {});
       publishBtn.disabled = false;
     }
@@ -1355,9 +1137,11 @@
       const desc = document.getElementById("videoTitle").value.trim() || "Без описания";
       const music = document.getElementById("videoMusic").value.trim() || "Original Sound - " + currentUser.handle;
 
+      const blobUrl = URL.createObjectURL(selectedFile);
+
       const newVideo = {
         id: "user_" + Date.now(),
-        url: URL.createObjectURL(selectedFile),
+        url: blobUrl,
         user: currentUser.handle,
         avatar: currentUser.avatar,
         desc,
@@ -1406,11 +1190,31 @@
         return;
       }
       grid.innerHTML = myVideos.map(v => `
-        <div class="grid-item">
-          <video src="${v.url}" muted playsinline></video>
+        <div class="grid-item" onclick="openViewer('${v.id}')">
+          <video src="${v.url}" muted playsinline preload="metadata"></video>
           <div class="grid-views">${ICONS.play} ${formatNum(v.views || 0)}</div>
         </div>
       `).join("");
+    }
+
+    function openViewer(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      const modal = document.getElementById("viewerModal");
+      const video = document.getElementById("viewerVideo");
+      document.getElementById("viewerTitle").textContent = "@" + v.user;
+      video.src = v.url;
+      video.muted = false;
+      modal.classList.add("active");
+      video.play().catch(() => {});
+    }
+
+    function closeViewer() {
+      const modal = document.getElementById("viewerModal");
+      const video = document.getElementById("viewerVideo");
+      video.pause();
+      video.src = "";
+      modal.classList.remove("active");
     }
 
     function openEditProfile() {
@@ -1462,87 +1266,4 @@
 
         const userVideos = videos.filter(v => v.isUser);
         const target = userVideos.length > 0 && Math.random() > 0.25
-          ? userVideos[Math.floor(Math.random() * userVideos.length)]
-          : videos[Math.floor(Math.random() * videos.length)];
-
-        const action = Math.random();
-
-        if (action < 0.42) {
-          const add = Math.floor(Math.random() * 7) + 1;
-          target.likes += add;
-          if (target.isUser) currentUser.totalLikes += Math.floor(Math.random() * 2) + 1;
-          const el = document.getElementById(`likes-${target.id}`);
-          if (el) el.textContent = formatNum(target.likes);
-        } else if (action < 0.68) {
-          target.views = (target.views || 0) + Math.floor(Math.random() * 18) + 4;
-        } else if (action < 0.88) {
-          if (!target.commentList) target.commentList = [];
-          const botName = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
-          const text = BOT_COMMENTS[Math.floor(Math.random() * BOT_COMMENTS.length)];
-          target.commentList.push({
-            user: botName,
-            avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${botName}`,
-            text,
-            time: "сейчас"
-          });
-          target.comments++;
-          const el = document.getElementById(`comments-${target.id}`);
-          if (el) el.textContent = formatNum(target.comments);
-        } else {
-          currentUser.followers += Math.floor(Math.random() * 2) + 1;
-          updateProfileStats();
-        }
-
-        const badge = document.getElementById("botBadge");
-        badge.classList.add("show");
-        setTimeout(() => badge.classList.remove("show"), 1600);
-
-        save();
-      }, 2400 + Math.random() * 2000);
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-
-      if (tab === "feed") {
-        document.querySelector('.nav-item[data-screen="feed"]').classList.add("active");
-        document.querySelectorAll("#feed video").forEach(v => v.pause());
-      } else if (tab === "upload") {
-        document.getElementById("uploadScreen").classList.add("active");
-      } else if (tab === "profile") {
-        document.getElementById("profileScreen").classList.add("active");
-        document.querySelector('.nav-item[data-screen="profile"]').classList.add("active");
-        renderProfileGrid();
-      }
-    }
-
-    function formatNum(n) {
-      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
-      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
-      return n.toString();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
-    }
-
-    document.getElementById("commentInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendComment();
-    });
-
-    init();
-  </script>
-</body>
-</html>
+          ?
