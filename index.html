@@ -5,25 +5,32 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
-#map{position:absolute;inset:0 0 0 310px}
-#side{position:absolute;top:0;bottom:0;left:0;width:310px;background:#14181f;color:#eee;overflow:auto;padding:10px;box-sizing:border-box}
-h1{font-size:16px;margin:0 0 8px}
-select{width:100%;padding:6px;box-sizing:border-box}
-.item{background:#222a36;border-left:4px solid #e53935;margin:6px 0;padding:6px;border-radius:4px;font-size:13px;cursor:pointer}
+#map{position:absolute;inset:0 0 0 320px}
+#side{position:absolute;top:0;bottom:0;left:0;width:320px;background:#14181f;color:#eee;overflow:auto;padding:10px;box-sizing:border-box}
+h1{font-size:17px;margin:0 0 8px}
+select{width:100%;padding:7px;box-sizing:border-box;border-radius:6px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.item{background:#222a36;border-left:4px solid #e53935;margin:6px 0;padding:7px;border-radius:5px;font-size:13px;cursor:pointer}
 .item.danger{border-color:#fb8c00}.item.down{border-color:#43a047}
 .item small{color:#9ab}
 #status{font-size:12px;color:#9ab;margin:6px 0}
-.drone{font-size:28px;line-height:28px;text-align:center;filter:drop-shadow(0 0 3px #000)}
-.drone span{display:inline-block}
-.note{font-size:11px;color:#789;margin-top:10px}
-@media(max-width:700px){#map{inset:220px 0 0 0}#side{width:100%;height:220px;bottom:auto}}
+.dr{width:40px;height:40px;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))}
+.dr img{width:40px;height:40px;display:block}
+.note{font-size:11px;color:#789;margin-top:10px;line-height:1.4}
+@media(max-width:700px){#map{inset:240px 0 0 0}#side{width:100%;height:240px;bottom:auto}}
 </style></head><body>
 <div id="side">
-<h1>🛩 Радар БПЛА</h1>
+<h1>Радар БПЛА</h1>
 <select id="region"></select>
+<div class="legend">
+<span><i style="background:#e53935"></i>Фиксация</span>
+<span><i style="background:#fb8c00"></i>Опасность</span>
+<span><i style="background:#43a047"></i>Сбитие</span>
+</div>
 <div id="status">Загрузка…</div>
 <div id="list"></div>
-<div class="note">Источник: Telegram-канал @vrv_radar. Направление по порядку районов в посте — приблизительное. Для срочных оповещений используйте официальные сигналы.</div>
+<div class="note">Источник: Telegram-канал @vrv_radar. Направление по порядку районов в посте приблизительное. Для срочных оповещений используйте официальные сигналы.</div>
 </div>
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -31,12 +38,14 @@ select{width:100%;padding:6px;box-sizing:border-box}
 const CHANNEL="vrv_radar";
 const MAX_AGE_MIN=90;
 const REFRESH_SEC=60;
+const DRONE_PNG="data:image/png;base64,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";
 
 const REGIONS={"Все цели":null,"Центр России":[54,38,6],"Юг":[47,40,6],"Северо-Запад":[58.5,31,6],"Поволжье":[52,46,6]};
 const PROXIES=[
  u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
  u=>"https://corsproxy.io/?"+encodeURIComponent(u),
  u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)];
+const COLORS={hit:'#e53935',danger:'#fb8c00',down:'#43a047'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const $=id=>document.getElementById(id);
@@ -44,120 +53,11 @@ const $=id=>document.getElementById(id);
 const sel=$('region');for(const k in REGIONS)sel.add(new Option(k,k));
 const map=L.map('map').setView([54,38],5);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
-const layer=L.layerGroup().addTo(map);
+const areaLayer=L.layerGroup().addTo(map),objLayer=L.layerGroup().addTo(map);
 let bounds=[];
 function applyView(){const r=REGIONS[sel.value];
  if(r)map.setView([r[0],r[1]],r[2]);
- else if(bounds.length)map.fitBounds(bounds,{padding:[40,40],maxZoom:9})}
+ else if(bounds.length)map.fitBounds(bounds,{padding:[40,40],maxZoom:8})}
 sel.onchange=applyView;
 
-function bearing(a,b){const r=x=>x*Math.PI/180,p1=r(a[0]),p2=r(b[0]),dl=r(b[1]-a[1]);
- const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
- return (Math.atan2(y,x)*180/Math.PI+360)%360}
-
-const gc=JSON.parse(localStorage.gc||"{}");
-async function geocode(q){
- if(q in gc)return gc[q];
- try{
-  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ru,ua,by&accept-language=ru&q="+encodeURIComponent(q));
-  const j=await r.json();await sleep(1100);
-  gc[q]=j[0]?[+j[0].lat,+j[0].lon]:null;
-  localStorage.gc=JSON.stringify(gc);return gc[q];
- }catch(e){return null}}
-
-const REG_RE=/(область|край|республика|автономн|округ$)/i;
-function parseText(text){
- const lines=text.split("\n").map(s=>s.trim()).filter(Boolean);
- const evIdx=lines.findIndex(l=>/БПЛА/i.test(l));
- if(evIdx<0)return null;
- const event=lines[evIdx];
- let rest=lines.filter((_,i)=>i!==evIdx);
- let region=rest.find(l=>REG_RE.test(l)&&!/район/i.test(l));
- const places=rest.filter(l=>l!==region);
- return{event,region,places}}
-
-function kind(ev){return /сбит/i.test(ev)?'down':/опасност/i.test(ev)?'danger':'hit'}
-
-async function toTarget(p){
- const info=parseText(p.text);if(!info)return null;
- const k=kind(info.event),reg=info.region||"";
- const base={id:p.id,time:p.time,kind:k,event:info.event,region:reg,names:info.places};
- if(!info.places.length||k==='danger'){
-  if(!reg)return null;
-  const c=await geocode(reg);if(!c)return null;
-  return{...base,points:[c],area:true}}
- const pts=[];
- for(const pl of info.places){
-  const c=await geocode(pl+(reg?", "+reg:""))||await geocode(pl);
-  if(c)pts.push(c)}
- if(!pts.length&&reg){const c=await geocode(reg);if(c)return{...base,points:[c],area:true}}
- return pts.length?{...base,points:pts}:null}
-
-async function fetchPage(){
- const url="https://t.me/s/"+CHANNEL;
- for(const px of PROXIES){
-  try{
-   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
-   const r=await fetch(px(url),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
-   if(!r.ok)continue;
-   const t=await r.text();
-   if(t.includes("tgme_widget_message"))return t;
-  }catch(e){}}
- throw new Error("proxy")}
-
-function parse(h){
- const doc=new DOMParser().parseFromString(h,"text/html"),out=[];
- doc.querySelectorAll(".tgme_widget_message_wrap").forEach(w=>{
-  const tx=w.querySelector(".tgme_widget_message_text"),tm=w.querySelector("time[datetime]"),id=w.querySelector("[data-post]");
-  if(!tx||!tm||!id)return;
-  const html=tx.innerHTML.replace(/<br\s*\/?>/gi,"\n");
-  const tmp=document.createElement("div");tmp.innerHTML=html;
-  out.push({id:id.dataset.post,text:tmp.textContent,time:new Date(tm.getAttribute("datetime")).toISOString()})});
- return out}
-
-const COLORS={hit:'#e53935',danger:'#fb8c00',down:'#43a047'};
-function render(data,note){
- layer.clearLayers();bounds=[];const list=$('list');list.innerHTML='';
- data.slice().sort((a,b)=>b.time.localeCompare(a.time)).forEach(d=>{
-  const col=COLORS[d.kind],pts=d.points;pts.forEach(p=>bounds.push(p));
-  const title=esc(d.event)+(d.region?" · "+esc(d.region):"");
-  const popup=`<b>${title}</b><br>${esc(d.names.join(", "))}<br>${new Date(d.time).toLocaleTimeString('ru')}`;
-  let m;
-  if(d.area){
-   m=L.circle(pts[0],{radius:40000,color:col,fillOpacity:.15,weight:2}).addTo(layer);
-  }else{
-   if(pts.length>1)L.polyline(pts,{color:col,dashArray:'6 6',weight:3}).addTo(layer);
-   pts.forEach((p,i)=>{if(i<pts.length-1||pts.length===1||d.kind==='down')
-     L.circleMarker(p,{radius:8,color:col,fillOpacity:.6}).addTo(layer).bindPopup(popup)});
-   const last=pts[pts.length-1];
-   if(pts.length>1&&d.kind==='hit'){
-    const hd=bearing(pts[pts.length-2],last);
-    m=L.marker(last,{icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],
-      html:`<div class="drone"><span style="transform:rotate(${hd-45}deg)">✈️</span></div>`})}).addTo(layer);
-   }else m=L.circleMarker(last,{radius:10,color:col,fillOpacity:.7}).addTo(layer);
-  }
-  m.bindPopup(popup);
-  const el=document.createElement('div');el.className='item '+d.kind;
-  el.innerHTML=`<b>${title}</b><br>${esc(d.names.join(" → "))}<br><small>${new Date(d.time).toLocaleTimeString('ru')}</small>`;
-  el.onclick=()=>{map.setView(pts[pts.length-1],10);m.openPopup&&m.openPopup()};list.appendChild(el)});
- $('status').textContent=note+' · '+new Date().toLocaleTimeString('ru')}
-
-let busy=false,first=true;
-async function load(){
- if(busy)return;busy=true;
- try{
-  const posts=parse(await fetchPage()),limit=Date.now()-MAX_AGE_MIN*60000,res=[];
-  const fresh=posts.filter(p=>new Date(p.time).getTime()>=limit).reverse();
-  for(const p of fresh){
-   const t=await toTarget(p);
-   if(t){res.push(t);render(res,'Обработка… '+res.length)}}
-  localStorage.cache=JSON.stringify(res);
-  render(res,res.length?'Целей: '+res.length:'Активных целей нет');
-  if(first){applyView();first=false}
- }catch(e){
-  if(localStorage.cache)render(JSON.parse(localStorage.cache),'Нет связи — последние данные');
-  else $('status').textContent='Нет данных: канал недоступен'}
- busy=false}
-load();setInterval(load,REFRESH_SEC*1000);
-</script></body></html>
-
+function bearing
