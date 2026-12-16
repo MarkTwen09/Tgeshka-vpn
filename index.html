@@ -3,12 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Радар БПЛА — карта</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script>window.addEventListener("error",function(e){var s=document.getElementById("status");if(s)s.textContent="Ошибка: "+e.message+" ("+(e.lineno||"")+")"})</script>
 <style>
 html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
 #map{position:absolute;inset:0 0 0 320px}
 #side{position:absolute;top:0;bottom:0;left:0;width:320px;background:#14181f;color:#eee;overflow:auto;padding:10px;box-sizing:border-box}
 h1{font-size:17px;margin:0 0 8px}
-select{width:100%;padding:7px;box-sizing:border-box;border-radius:6px}
+select{width:100%;padding:7px;box-sizing:border-box;border-radius:6px;color:#111;background:#eee;font-size:15px}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:8px 0}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .item{background:#222a36;border-left:4px solid #e53935;margin:6px 0;padding:7px;border-radius:5px;font-size:13px;cursor:pointer}
@@ -34,6 +36,8 @@ select{width:100%;padding:7px;box-sizing:border-box;border-radius:6px}
 </div>
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>window.L||document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
+<script>if(!window.L)document.getElementById("status").textContent="Не загрузилась библиотека карты (Leaflet). Проверьте интернет/VPN и обновите страницу."</script>
 <script>
 const CHANNEL="vrv_radar";
 const MAX_AGE_MIN=90;
@@ -47,17 +51,5 @@ const PROXIES=[
  u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)];
 const COLORS={hit:'#e53935',danger:'#fb8c00',down:'#43a047'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const $=id=>document.getElementById(id);
-
-const sel=$('region');for(const k in REGIONS)sel.add(new Option(k,k));
-const map=L.map('map').setView([54,38],5);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
-const areaLayer=L.layerGroup().addTo(map),objLayer=L.layerGroup().addTo(map);
-let bounds=[];
-function applyView(){const r=REGIONS[sel.value];
- if(r)map.setView([r[0],r[1]],r[2]);
- else if(bounds.length)map.fitBounds(bounds,{padding:[40,40],maxZoom:8})}
-sel.onchange=applyView;
-
-function bearing
+const sleep=ms=>new Pro
+ 
