@@ -3,128 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>World Atlas 3D — Редактор границ</title>
+  <title>HoI4 Globe 3D — Захват провинций</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --panel: rgba(15, 18, 23, 0.84);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #eef2f6;
-      --muted: #9aa5b4;
-      --accent: #60a5fa;
-      --danger: #e05252;
+      --bg: rgba(12, 15, 20, 0.86);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #090c10; font-family: 'Inter', sans-serif; color: var(--text); }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #04070c; font-family: 'Inter', sans-serif; color: var(--text); }
     #map { position: absolute; inset: 0; }
 
     .panel {
-      background: var(--panel);
-      backdrop-filter: blur(12px);
+      background: var(--bg);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
     }
 
-    #sidebar {
-      position: absolute;
-      top: 12px; left: 12px; bottom: 12px;
-      width: 320px;
-      z-index: 10;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
+    #ui {
+      position: absolute; top: 12px; left: 12px; bottom: 12px;
+      width: 326px; z-index: 10; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
       transition: transform 0.2s ease;
     }
-    #sidebar.hidden { transform: translateX(calc(-100% - 24px)); }
+    #ui.closed { transform: translateX(calc(-100% - 24px)); }
 
-    #btn-toggle {
-      position: absolute;
-      top: 12px; left: 342px;
-      z-index: 11;
-      padding: 8px 11px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
+    #toggle {
+      position: absolute; top: 12px; left: 350px; z-index: 11;
+      padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
       transition: left 0.2s ease;
     }
-    #sidebar.hidden + #btn-toggle { left: 12px; }
+    #ui.closed + #toggle { left: 12px; }
 
-    .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .hdr h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+    .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .top h1 { font-size: 14px; font-weight: 700; }
 
     .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
 
     .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .mode {
-      padding: 7px 4px; border-radius: 8px; border: 1px solid var(--border);
+      padding: 7px 3px; border-radius: 8px; border: 1px solid var(--border);
       background: rgba(255,255,255,0.03); color: var(--text); font-size: 11px; font-weight: 600;
       cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
-    .mode.active { background: rgba(96, 165, 250, 0.18); border-color: var(--accent); color: #fff; }
+    .mode.active { background: rgba(56,189,248,0.2); border-color: var(--accent); color: #fff; }
 
-    .box {
-      display: none; padding: 9px; border-radius: 8px;
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      font-size: 11.5px; line-height: 1.4;
-    }
+    .box { display: none; padding: 9px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 11.5px; line-height: 1.4; }
     .box.show { display: block; }
 
     .row { display: flex; gap: 5px; }
-    input[type="text"], input[type="search"] {
+    input[type="search"], input[type="text"] {
       flex: 1; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.35); color: #fff; font-size: 12px; outline: none; user-select: text;
+      background: rgba(0,0,0,0.38); color: #fff; font-size: 12px; outline: none; user-select: text;
     }
     input[type="color"] { width: 34px; height: 30px; border: 1px solid var(--border); border-radius: 7px; background: transparent; cursor: pointer; }
 
     .btn {
       padding: 6px 9px; border-radius: 7px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.06); color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      background: rgba(255,255,255,0.07); color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
-    .btn:hover { background: rgba(255,255,255,0.13); }
-    .btn-acc { background: var(--accent); color: #09111a; border-color: var(--accent); }
-    .btn-del { background: rgba(224,82,82,0.18); border-color: rgba(224,82,82,0.45); color: #fecaca; }
+    .btn:hover { background: rgba(255,255,255,0.14); }
+    .btn-acc { background: var(--accent); color: #06121a; border-color: var(--accent); }
+    .btn-del { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.45); color: #fecaca; }
 
-    #countries-list { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; }
-    .c-item {
-      display: flex; align-items: center; gap: 7px; padding: 5px 7px; border-radius: 7px;
-      cursor: pointer; font-size: 12px; border: 1px solid transparent;
-    }
-    .c-item:hover { background: rgba(255,255,255,0.06); }
-    .c-item.active { background: rgba(96,165,250,0.16); border-color: rgba(96,165,250,0.45); }
-    .dot { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0; }
+    #list { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; }
+    .item { display: flex; align-items: center; gap: 7px; padding: 5px 7px; border-radius: 7px; cursor: pointer; font-size: 12px; border: 1px solid transparent; }
+    .item:hover { background: rgba(255,255,255,0.06); }
+    .item.active { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.5); }
+    .sq { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.45); flex-shrink: 0; }
 
-    .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
-    .s-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+    .s-row { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
     .s-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
 
-    .foot { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding-top: 8px; border-top: 1px solid var(--border); }
-
-    #hud {
-      position: absolute; top: 12px; right: 12px; z-index: 10;
-      padding: 8px 13px; display: flex; gap: 14px; font-size: 12px;
-    }
+    #hud { position: absolute; top: 12px; right: 12px; z-index: 10; padding: 8px 13px; display: flex; gap: 14px; font-size: 12px; }
     #hud small { display: block; font-size: 9.5px; text-transform: uppercase; color: var(--muted); }
-
-    /* Модалка туториала */
-    #tutorial {
-      position: fixed; inset: 0; z-index: 50;
-      background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    #tutorial.open { display: flex; }
-    .t-card { width: 440px; max-width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .t-card h2 { font-size: 16px; }
-    .t-card ol { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 1.45; color: #dbe3ec; }
 
     #toast {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(60px);
@@ -132,224 +98,185 @@
     }
     #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    #loader {
-      position: fixed; inset: 0; z-index: 100; background: #090c10;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    }
-    .spin { width: 34px; height: 34px; border: 3px solid rgba(96,165,250,0.25); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; }
-    @keyframes sp { to { transform: rotate(360deg); } }
+    .foot { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding-top: 8px; border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
-  <div id="loader">
-    <div class="spin"></div>
-    <div style="font-size:13px; font-weight:600;">Загрузка карт и границ...</div>
-    <div id="loader-sub" style="font-size:11px; color:#9aa5b4;">Используем кэш при наличии</div>
-  </div>
-
   <div id="map"></div>
 
-  <aside id="sidebar" class="panel">
-    <div class="hdr">
-      <h1>World Atlas 3D</h1>
+  <aside id="ui" class="panel">
+    <div class="top">
+      <h1>HoI4 Globe 3D</h1>
       <div class="row">
-        <button class="btn" id="btn-help" title="Туториал">?</button>
         <button class="btn" id="btn-undo" title="Ctrl+Z">↩</button>
+        <button class="btn" id="btn-proj" title="Глобус / Плоская">🌐</button>
       </div>
     </div>
 
     <div>
-      <div class="lbl">Режим захвата</div>
+      <div class="lbl">Инструмент захвата</div>
       <div class="modes">
-        <button class="mode active" data-mode="paint"><span>🖌️</span><span>Страны</span></button>
-        <button class="mode" data-mode="sectors"><span>▦</span><span>Сектора</span></button>
-        <button class="mode" data-mode="lasso"><span>✂️</span><span>Лассо</span></button>
-        <button class="mode" data-mode="view"><span>🧭</span><span>Обзор</span></button>
+        <button class="mode active" data-mode="paint"><span>🖌️</span><span>Кисть</span></button>
+        <button class="mode" data-mode="prov"><span>🧩</span><span>Осколки</span></button>
+        <button class="mode" data-mode="front"><span>⚔️</span><span>Фронт</span></button>
+        <button class="mode" data-mode="view"><span>🧭</span><span>Глобус</span></button>
       </div>
     </div>
 
-    <div id="box-sectors" class="box">
-      <b>Захват по кусочкам (Сектора):</b> приблизься к нужной стране и нажми «Сетка вокруг камеры». Затем кликай или тяни ЛКМ по ячейкам, чтобы откусывать куски.
-      <div class="s-row" style="margin-top:6px;">
-        <div class="s-top"><span>Размер ячейки</span><span id="v-cell">45 км</span></div>
-        <input type="range" id="r-cell" min="15" max="150" step="5" value="45" />
+    <div id="box-prov" class="box">
+      <b>Провинции (осколки):</b> приблизься к стране и нажми «Нарезать». Кликни или проведи ЛКМ — каждый кусок сразу получит цвет твоей страны.
+      <div class="s-row">
+        <div class="s-top"><span>Кол-во осколков</span><span id="v-cnt">45</span></div>
+        <input type="range" id="r-cnt" min="15" max="120" step="5" value="45" />
       </div>
-      <div class="row">
-        <button class="btn btn-acc" id="btn-gen-grid" style="flex:1;">Сетка вокруг камеры</button>
-        <button class="btn btn-del" id="btn-clear-grid">Очистить</button>
-      </div>
-    </div>
-
-    <div id="box-lasso" class="box">
-      <b>Лассо:</b> ставь точки по границе, двойной клик или «Применить» вырежет область из старых стран.
       <div class="row" style="margin-top:6px;">
-        <button class="btn btn-acc" id="btn-apply-lasso" style="flex:1;">Применить</button>
-        <button class="btn" id="btn-undo-lasso">Шаг</button>
-        <button class="btn btn-del" id="btn-clear-lasso">Сброс</button>
+        <button class="btn btn-acc" id="btn-slice" style="flex:1;">Нарезать здесь</button>
+        <button class="btn btn-del" id="btn-clear-prov">Сброс</button>
+      </div>
+    </div>
+
+    <div id="box-front" class="box">
+      <b>Удар фронтом (как в HoI4):</b> кликни <b>точку старта</b> (твоя территория), затем <b>цель</b> — коридор провинций/стран перейдёт к тебе.
+      <div class="row" style="margin-top:6px;">
+        <button class="btn btn-acc" id="btn-strike" style="flex:1;">Выполнить удар</button>
+        <button class="btn btn-del" id="btn-clear-front">Очистить</button>
       </div>
     </div>
 
     <div>
-      <div class="lbl">Государства (реальные + свои)</div>
+      <div class="lbl">Страна и цвет</div>
       <div class="row" style="margin-bottom:5px;">
         <input type="search" id="search" placeholder="Поиск: Россия, Казахстан..." />
-        <input type="color" id="active-color" title="Цвет выбранной страны" />
+        <input type="color" id="pick-color" title="Цвет выбранной страны" />
       </div>
       <div class="row" style="margin-bottom:6px;">
-        <input type="text" id="new-name" placeholder="Создать своё государство..." />
-        <input type="color" id="new-color" value="#3b82f6" />
+        <input type="text" id="new-name" placeholder="Новая страна..." />
+        <input type="color" id="new-color" value="#eab308" />
         <button class="btn btn-acc" id="btn-add">+</button>
       </div>
-      <div id="countries-list"></div>
+      <div id="list"></div>
     </div>
 
     <div>
-      <div class="lbl">3D и графика</div>
-      <div class="presets">
-        <button class="btn" data-pitch="0">2D</button>
-        <button class="btn" data-pitch="45">45°</button>
-        <button class="btn" data-pitch="70">Горы</button>
+      <div class="lbl">Рельеф и заливка</div>
+      <div class="s-row">
+        <div class="s-top"><span>3D-горы</span><span id="v-terr">1.6x</span></div>
+        <input type="range" id="r-terr" min="0" max="3" step="0.1" value="1.6" />
       </div>
       <div class="s-row">
-        <div class="s-top"><span>Рельеф</span><span id="v-terr">1.5x</span></div>
-        <input type="range" id="r-terr" min="0" max="3" step="0.1" value="1.5" />
-      </div>
-      <div class="s-row">
-        <div class="s-top"><span>Заливка</span><span id="v-op">32%</span></div>
-        <input type="range" id="r-op" min="0" max="0.8" step="0.05" value="0.32" />
+        <div class="s-top"><span>Заливка</span><span id="v-op">48%</span></div>
+        <input type="range" id="r-op" min="0.1" max="0.85" step="0.05" value="0.48" />
       </div>
     </div>
 
     <div class="foot">
       <button class="btn" id="btn-export">Экспорт JSON</button>
       <button class="btn" id="btn-import">Загрузить</button>
-      <button class="btn btn-del" id="btn-reset" style="grid-column: span 2;">Сбросить к реальному миру</button>
       <input type="file" id="file-in" accept=".json" hidden />
     </div>
   </aside>
 
-  <button id="btn-toggle" class="panel">☰</button>
+  <button id="toggle" class="panel">☰</button>
 
   <div id="hud" class="panel">
-    <div><small>Под курсором</small><b id="hud-hover">—</b></div>
-    <div><small>Кем играешь</small><b id="hud-active">—</b></div>
-  </div>
-
-  <div id="tutorial">
-    <div class="panel t-card">
-      <h2>Как аккуратно менять границы</h2>
-      <ol>
-        <li><b>Выбери страну в списке</b> (например, «Россия» или «Казахстан») и при желании поменяй ей цвет палитрой рядом с поиском.</li>
-        <li><b>Режим «Страны»</b> — быстрая передача целых государств (можно вести мышкой с зажатым ЛКМ).</li>
-        <li><b>Режим «Сектора»</b> — захват по кусочкам. Приблизься к нужной границе, нажми <i>«Сетка вокруг камеры»</i> и закрашивай ячейки по очереди.</li>
-        <li><b>Режим «Лассо»</b> — вырезает произвольный кусок из соседей и отдаёт выбранной стране.</li>
-        <li><b>Откат и сохранение:</b> <code>Ctrl+Z</code> отменяет последний шаг, а «Экспорт JSON» сохраняет карту на диск.</li>
-      </ol>
-      <div class="row" style="justify-content:flex-end;">
-        <button class="btn btn-acc" id="btn-close-help">Понятно, погнали</button>
-      </div>
-    </div>
+    <div><small>Цель</small><b id="hud-hover">—</b></div>
+    <div><small>Держава</small><b id="hud-active">—</b></div>
   </div>
 
   <div id="toast" class="panel"></div>
 
   <script>
-    const RU_NAMES = {
+    const RU = {
       'Russia': 'Россия', 'Ukraine': 'Украина', 'Kazakhstan': 'Казахстан', 'Belarus': 'Беларусь',
       'Germany': 'Германия', 'France': 'Франция', 'United Kingdom': 'Великобритания', 'Poland': 'Польша',
-      'Italy': 'Италия', 'Spain': 'Испания', 'China': 'Китай', 'Japan': 'Япония', 'India': 'Индия',
-      'United States of America': 'США', 'Canada': 'Канада', 'Brazil': 'Бразилия', 'Turkey': 'Турция',
-      'Iran': 'Иран', 'Mongolia': 'Монголия', 'Uzbekistan': 'Узбекистан', 'Georgia': 'Грузия',
-      'Armenia': 'Армения', 'Azerbaijan': 'Азербайджан', 'Finland': 'Финляндия', 'Norway': 'Норвегия',
-      'Sweden': 'Швеция', 'Estonia': 'Эстония', 'Latvia': 'Латвия', 'Lithuania': 'Литва',
-      'Romania': 'Румыния', 'Bulgaria': 'Болгария', 'Greece': 'Греция', 'Egypt': 'Египет',
-      'Saudi Arabia': 'Саудовская Аравия', 'South Korea': 'Южная Корея', 'North Korea': 'КНДР',
-      'Australia': 'Австралия', 'Mexico': 'Мексика', 'Argentina': 'Аргентина', 'United Arab Emirates': 'ОАЭ'
+      'China': 'Китай', 'Japan': 'Япония', 'United States of America': 'США', 'Turkey': 'Турция',
+      'Iran': 'Иран', 'Mongolia': 'Монголия', 'Uzbekistan': 'Узбекистан', 'Finland': 'Финляндия'
     };
-
-    const CACHE_KEY = 'world_atlas_3d_base_v1';
+    const CACHE = 'hoi4_globe_v1';
     const $ = id => document.getElementById(id);
 
     const state = {
       mode: 'paint',
-      nations: [], // { id, name, color }
+      isGlobe: true,
+      nations: {}, // id -> { id, name, color }
+      nationOrder: [],
       activeId: null,
-      geo: { type: 'FeatureCollection', features: [] },
-      sectors: { type: 'FeatureCollection', features: [] },
-      lassoPts: [],
+      countries: { type: 'FeatureCollection', features: [] },
+      provinces: { type: 'FeatureCollection', features: [] },
+      frontPts: [],
       history: [],
       dragging: false,
-      lastUid: null,
-      hoveredUid: null,
-      opacity: 0.32,
-      terrain: 1.5,
-      cellKm: 45
+      lastId: null,
+      provCount: 45,
+      terrain: 1.6,
+      opacity: 0.48
     };
 
-    const activeNation = () => state.nations.find(n => n.id === state.activeId) || state.nations[0];
+    const toast = (m, t = 2000) => {
+      const el = $('toast'); el.textContent = m; el.classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), t);
+    };
 
-    function toast(msg, ms = 2000) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), ms);
-    }
+    const hexColor = s => {
+      const palette = ['#ef4444','#3b82f6','#10b981','#f59e0b','#a855f7','#06b6d4','#ec4899','#84cc16','#f97316','#6366f1'];
+      let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      return palette[Math.abs(h) % palette.length];
+    };
 
     function pushHist() {
       state.history.push(JSON.stringify({
-        nations: state.nations,
-        activeId: state.activeId,
-        geo: state.geo,
-        sectors: state.sectors
+        nations: state.nations, nationOrder: state.nationOrder, activeId: state.activeId,
+        countries: state.countries, provinces: state.provinces
       }));
       if (state.history.length > 20) state.history.shift();
     }
 
     function undo() {
-      if (!state.history.length) return toast('Нечего отменять');
-      const snap = JSON.parse(state.history.pop());
-      state.nations = snap.nations;
-      state.activeId = snap.activeId;
-      state.geo = snap.geo;
-      state.sectors = snap.sectors;
+      if (!state.history.length) return toast('История пуста');
+      const s = JSON.parse(state.history.pop());
+      Object.assign(state, s);
+      applyOwnerColorExpr();
       renderList();
-      syncAll();
+      syncSources();
       toast('Отменено');
     }
 
-    function colorFromId(str) {
-      let h = 0;
-      for (let i = 0; i < str.length; i++) h = (h * 37 + str.charCodeAt(i)) | 0;
-      return `hsl(${Math.abs(h) % 360}, 45%, 47%)`;
+    // Динамическое выражение цвета по ownerId — смена цвета мгновенна во всех слоях
+    function buildColorExpression() {
+      const expr = ['match', ['get', 'ownerId']];
+      for (const id of state.nationOrder) {
+        if (state.nations[id]) {
+          expr.push(id, state.nations[id].color);
+        }
+      }
+      expr.push('#64748b');
+      return expr;
+    }
+
+    function applyOwnerColorExpr() {
+      const expr = buildColorExpression();
+      if (map.getLayer('c-fill')) map.setPaintProperty('c-fill', 'fill-color', expr);
+      if (map.getLayer('p-fill')) map.setPaintProperty('p-fill', 'fill-color', expr);
     }
 
     const map = new maplibregl.Map({
       container: 'map',
       maxPitch: 85,
-      pitch: 45,
-      center: [45, 50],
-      zoom: 3.6,
+      pitch: 38,
+      center: [45, 52],
+      zoom: 2.3,
       antialias: true,
       style: {
         version: 8,
         glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
         sources: {
-          sat: {
-            type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256, maxzoom: 19
-          },
-          dem: {
-            type: 'raster-dem',
-            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-            encoding: 'terrarium', tileSize: 256, maxzoom: 14
-          }
+          sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 },
+          dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 }
         },
         layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#090c10' } },
-          { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-contrast': 0.12, 'raster-saturation': -0.05 } },
-          { id: 'shade', type: 'hillshade', source: 'dem', minzoom: 3, paint: { 'hillshade-exaggeration': 0.45 } }
+          { id: 'bg', type: 'background', paint: { 'background-color': '#04070c' } },
+          { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-contrast': 0.14 } },
+          { id: 'shade', type: 'hillshade', source: 'dem', minzoom: 2, paint: { 'hillshade-exaggeration': 0.5 } }
         ],
         terrain: { source: 'dem', exaggeration: state.terrain }
       }
@@ -357,376 +284,271 @@
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
-    async function loadBaseWorld(force = false) {
-      if (!force) {
-        try {
-          const cached = localStorage.getItem(CACHE_KEY);
-          if (cached) return JSON.parse(cached);
-        } catch {}
+    function setProjectionMode(globe) {
+      state.isGlobe = globe;
+      try {
+        map.setProjection({ type: globe ? 'globe' : 'mercator' });
+        toast(globe ? '3D-глобус включён' : 'Плоская проекция');
+      } catch {
+        toast('Этот движок оставил плоскую проекцию');
       }
-      const url = 'https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson';
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Ошибка загрузки границ');
-      const raw = await res.json();
+    }
 
-      const nations = [];
-      const features = raw.features
-        .filter(f => f?.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon'))
-        .map((f, i) => {
-          const eng = f.properties?.ADMIN || f.properties?.name || `Страна ${i + 1}`;
-          const name = RU_NAMES[eng] || eng;
-          const id = `c_${i + 1}`;
-          const color = colorFromId(eng);
-          nations.push({ id, name, color });
-          return {
-            type: 'Feature',
-            id: i + 1,
-            geometry: f.geometry,
-            properties: { uid: id, name, ownerId: id, ownerName: name, color }
-          };
-        });
+    async function loadWorld() {
+      try {
+        const c = localStorage.getItem(CACHE);
+        if (c) return JSON.parse(c);
+      } catch {}
+      const r = await fetch('https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson');
+      const raw = await r.json();
+      const nations = {}, order = [], feats = [];
 
-      nations.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-      const payload = { nations, geo: { type: 'FeatureCollection', features } };
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch {}
+      raw.features.forEach((f, i) => {
+        if (!f?.geometry || !['Polygon','MultiPolygon'].includes(f.geometry.type)) return;
+        const eng = f.properties?.ADMIN || f.properties?.name || `Страна ${i+1}`;
+        const name = RU[eng] || eng;
+        const id = `c_${i+1}`;
+        nations[id] = { id, name, color: hexColor(eng) };
+        order.push(id);
+        feats.push({ type: 'Feature', id: i+1, geometry: f.geometry, properties: { uid: id, ownerId: id, name } });
+      });
+
+      order.sort((a,b) => nations[a].name.localeCompare(nations[b].name, 'ru'));
+      const payload = { nations, nationOrder: order, countries: { type: 'FeatureCollection', features: feats } };
+      try { localStorage.setItem(CACHE, JSON.stringify(payload)); } catch {}
       return payload;
     }
 
-    function buildLabels() {
-      const mapBest = new Map();
-      for (const f of state.geo.features) {
-        const owner = f.properties.ownerName;
-        if (!owner) continue;
-        let area = 0;
-        try { area = turf.area(f); } catch { continue; }
-        const prev = mapBest.get(owner);
-        if (!prev || area > prev.area) mapBest.set(owner, { f, area, owner });
-      }
-      const pts = [];
-      for (const v of mapBest.values()) {
-        try {
-          const p = turf.pointOnFeature(v.f);
-          p.properties = { name: v.owner };
-          pts.push(p);
-        } catch {}
-      }
-      return { type: 'FeatureCollection', features: pts };
-    }
-
-    function syncAll() {
-      map.getSource('countries')?.setData(state.geo);
-      map.getSource('sectors')?.setData(state.sectors);
-      map.getSource('labels')?.setData(buildLabels());
+    function syncSources() {
+      map.getSource('countries')?.setData(state.countries);
+      map.getSource('provinces')?.setData(state.provinces);
     }
 
     function initLayers() {
-      map.addSource('countries', { type: 'geojson', data: state.geo, promoteId: 'uid' });
-      map.addSource('sectors', { type: 'geojson', data: state.sectors, promoteId: 'sid' });
-      map.addSource('labels', { type: 'geojson', data: buildLabels() });
-      map.addSource('lasso', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addSource('countries', { type: 'geojson', data: state.countries, promoteId: 'uid' });
+      map.addSource('provinces', { type: 'geojson', data: state.provinces, promoteId: 'pid' });
+      map.addSource('front', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
 
-      map.addLayer({
-        id: 'c-fill', type: 'fill', source: 'countries',
-        paint: {
-          'fill-color': ['get', 'color'],
-          'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], Math.min(state.opacity + 0.2, 0.85), state.opacity]
-        }
-      });
-      map.addLayer({
-        id: 'c-line', type: 'line', source: 'countries',
-        paint: { 'line-color': 'rgba(255,255,255,0.65)', 'line-width': 1 }
-      });
+      const expr = buildColorExpression();
 
-      map.addLayer({
-        id: 's-fill', type: 'fill', source: 'sectors',
-        paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.55 }
-      });
-      map.addLayer({
-        id: 's-line', type: 'line', source: 'sectors',
-        paint: { 'line-color': 'rgba(255,255,255,0.35)', 'line-width': 0.7 }
-      });
+      map.addLayer({ id: 'c-fill', type: 'fill', source: 'countries', paint: { 'fill-color': expr, 'fill-opacity': state.opacity } });
+      map.addLayer({ id: 'c-line', type: 'line', source: 'countries', paint: { 'line-color': 'rgba(255,255,255,0.75)', 'line-width': 1.1 } });
 
-      map.addLayer({
-        id: 'labels', type: 'symbol', source: 'labels',
-        layout: {
-          'text-field': ['get', 'name'],
-          'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
-          'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 5, 14, 8, 18],
-          'text-allow-overlap': false
-        },
-        paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 2 }
-      });
+      map.addLayer({ id: 'p-fill', type: 'fill', source: 'provinces', paint: { 'fill-color': expr, 'fill-opacity': Math.min(state.opacity + 0.16, 0.9) } });
+      map.addLayer({ id: 'p-line', type: 'line', source: 'provinces', paint: { 'line-color': 'rgba(255,255,255,0.45)', 'line-width': 0.8 } });
 
-      map.addLayer({ id: 'l-fill', type: 'fill', source: 'lasso', filter: ['==', '$type', 'Polygon'], paint: { 'fill-color': '#60a5fa', 'fill-opacity': 0.25 } });
-      map.addLayer({ id: 'l-line', type: 'line', source: 'lasso', filter: ['in', '$type', 'LineString', 'Polygon'], paint: { 'line-color': '#60a5fa', 'line-width': 2 } });
+      map.addLayer({ id: 'f-line', type: 'line', source: 'front', filter: ['==','$type','LineString'], paint: { 'line-color': '#ef4444', 'line-width': 4, 'line-dasharray': [2,1] } });
+      map.addLayer({ id: 'f-pts', type: 'circle', source: 'front', filter: ['==','$type','Point'], paint: { 'circle-radius': 7, 'circle-color': '#ef4444', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
     }
 
-    function generateGridAroundCamera() {
+    // Нарезка видимого участка на кликабельные провинции (Voronoi)
+    function sliceProvinces() {
       const b = map.getBounds();
-      const padLat = (b.getNorth() - b.getSouth()) * 0.25;
-      const padLng = (b.getEast() - b.getWest()) * 0.25;
-      const bbox = [b.getWest() + padLng, b.getSouth() + padLat, b.getEast() - padLng, b.getNorth() - padLat];
-      const grid = turf.squareGrid(bbox, state.cellKm, { units: 'kilometers' });
-      pushHist();
-      state.sectors = {
-        type: 'FeatureCollection',
-        features: grid.features.map((f, i) => ({
-          type: 'Feature',
-          id: i + 1,
-          geometry: f.geometry,
-          properties: { sid: `s_${Date.now()}_${i}`, ownerId: null, color: 'rgba(255,255,255,0.02)' }
-        }))
-      };
-      syncAll();
-      toast(`Создано секторов: ${state.sectors.features.length}`);
-    }
-
-    function paintAt(point) {
-      const nat = activeNation();
-      if (!nat) return;
-
-      if (state.mode === 'sectors') {
-        const hits = map.queryRenderedFeatures(point, { layers: ['s-fill'] });
-        if (!hits.length) return;
-        const sid = hits[0].properties.sid;
-        if (sid === state.lastUid) return;
-        const f = state.sectors.features.find(x => x.properties.sid === sid);
-        if (!f || f.properties.ownerId === nat.id) return;
-        if (!state.dragging) pushHist();
-        state.dragging = true;
-        state.lastUid = sid;
-        f.properties.ownerId = nat.id;
-        f.properties.color = nat.color;
-        map.getSource('sectors')?.setData(state.sectors);
-        return;
-      }
-
-      const hits = map.queryRenderedFeatures(point, { layers: ['c-fill'] });
-      if (!hits.length) return;
-      const uid = hits[0].properties.uid;
-      if (uid === state.lastUid) return;
-      const f = state.geo.features.find(x => x.properties.uid === uid);
-      if (!f || f.properties.ownerId === nat.id) return;
-      if (!state.dragging) pushHist();
-      state.dragging = true;
-      state.lastUid = uid;
-      f.properties.ownerId = nat.id;
-      f.properties.ownerName = nat.name;
-      f.properties.color = nat.color;
-      syncAll();
-    }
-
-    function syncLasso() {
-      const pts = state.lassoPts;
-      const feats = [];
-      if (pts.length >= 2) feats.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: pts } });
-      if (pts.length >= 3) feats.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...pts, pts[0]]] } });
-      map.getSource('lasso')?.setData({ type: 'FeatureCollection', features: feats });
-    }
-
-    function applyLasso() {
-      if (state.lassoPts.length < 3) return toast('Нужно минимум 3 точки');
-      const nat = activeNation();
-      let poly;
-      try {
-        poly = turf.polygon([[...state.lassoPts, state.lassoPts[0]]], {
-          uid: `cut_${Date.now()}`, name: nat.name, ownerId: nat.id, ownerName: nat.name, color: nat.color
-        });
-      } catch { return toast('Кривой контур'); }
+      const bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+      const pts = turf.randomPoint(state.provCount, { bbox });
+      const vor = turf.voronoi(pts, { bbox });
+      if (!vor?.features?.length) return toast('Приблизься к суше для нарезки');
 
       pushHist();
       const next = [];
-      for (const f of state.geo.features) {
+      vor.features.forEach((cell, i) => {
+        if (!cell?.geometry) return;
+        const center = turf.centroid(cell);
+        let ownerId = null, name = `Провинция ${i+1}`;
+        for (const c of state.countries.features) {
+          try {
+            if (turf.booleanPointInPolygon(center, c)) {
+              ownerId = c.properties.ownerId;
+              name = `${state.nations[ownerId]?.name || c.properties.name} · ${i+1}`;
+              break;
+            }
+          } catch {}
+        }
+        if (!ownerId) return; // убираем чисто морские ячейки
+        next.push({ type: 'Feature', id: i+1, geometry: cell.geometry, properties: { pid: `p_${Date.now()}_${i}`, ownerId, name } });
+      });
+
+      state.provinces = { type: 'FeatureCollection', features: next };
+      syncSources();
+      toast(`Нарезано провинций: ${next.length}`);
+    }
+
+    function syncFront() {
+      const pts = state.frontPts;
+      const feats = pts.map(c => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c } }));
+      if (pts.length === 2) feats.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: pts } });
+      map.getSource('front')?.setData({ type: 'FeatureCollection', features: feats });
+    }
+
+    function runFrontStrike() {
+      if (state.frontPts.length < 2) return toast('Поставь 2 точки фронта');
+      const line = turf.lineString(state.frontPts);
+      const buf = turf.buffer(line, 140, { units: 'kilometers' });
+      pushHist();
+      let count = 0;
+
+      for (const p of state.provinces.features) {
         try {
-          if (turf.booleanIntersects(f, poly)) {
-            const diff = turf.difference(f, poly);
-            if (diff?.geometry) { diff.properties = { ...f.properties }; next.push(diff); }
-          } else next.push(f);
-        } catch { next.push(f); }
+          if (turf.booleanIntersects(p, buf)) { p.properties.ownerId = state.activeId; count++; }
+        } catch {}
       }
-      next.push(poly);
-      state.geo.features = next;
-      state.lassoPts = [];
-      syncLasso();
-      syncAll();
-      toast(`Захвачено для: ${nat.name}`);
+      if (!count) {
+        for (const c of state.countries.features) {
+          try {
+            if (turf.booleanIntersects(c, buf)) { c.properties.ownerId = state.activeId; count++; }
+          } catch {}
+        }
+      }
+      state.frontPts = [];
+      syncFront();
+      syncSources();
+      toast(`Захвачено по фронту: ${count}`);
+    }
+
+    function captureAt(pt) {
+      const hasProv = state.provinces.features.length > 0;
+      const layer = hasProv ? 'p-fill' : 'c-fill';
+      const hits = map.queryRenderedFeatures(pt, { layers: [layer] });
+      if (!hits.length) return;
+
+      const props = hits[0].properties;
+      const id = hasProv ? props.pid : props.uid;
+      if (id === state.lastId) return;
+
+      const target = hasProv
+        ? state.provinces.features.find(x => x.properties.pid === id)
+        : state.countries.features.find(x => x.properties.uid === id);
+      if (!target || target.properties.ownerId === state.activeId) return;
+
+      if (!state.dragging) pushHist();
+      state.dragging = true;
+      state.lastId = id;
+      target.properties.ownerId = state.activeId;
+      syncSources();
     }
 
     map.on('mousemove', e => {
-      if (state.dragging && (state.mode === 'paint' || state.mode === 'sectors')) {
-        paintAt(e.point);
+      if (state.dragging && (state.mode === 'paint' || state.mode === 'prov')) {
+        captureAt(e.point);
         return;
       }
-      const hits = map.queryRenderedFeatures(e.point, { layers: ['c-fill'] });
-      const uid = hits[0]?.properties?.uid || null;
-      if (state.hoveredUid && state.hoveredUid !== uid) {
-        map.setFeatureState({ source: 'countries', id: state.hoveredUid }, { hover: false });
-      }
-      if (uid) {
-        state.hoveredUid = uid;
-        map.setFeatureState({ source: 'countries', id: uid }, { hover: true });
-        $('hud-hover').textContent = hits[0].properties.ownerName || hits[0].properties.name;
-      } else {
-        state.hoveredUid = null;
-        $('hud-hover').textContent = '—';
-      }
+      const hits = map.queryRenderedFeatures(e.point, { layers: ['p-fill', 'c-fill'] });
+      if (hits.length) {
+        const oid = hits[0].properties.ownerId;
+        $('hud-hover').textContent = state.nations[oid]?.name || hits[0].properties.name || '—';
+      } else $('hud-hover').textContent = '—';
     });
 
     map.on('mousedown', e => {
-      if (e.originalEvent.button === 0 && (state.mode === 'paint' || state.mode === 'sectors')) {
-        state.dragging = false;
-        state.lastUid = null;
-        paintAt(e.point);
+      if (e.originalEvent.button === 0 && (state.mode === 'paint' || state.mode === 'prov')) {
+        state.dragging = false; state.lastId = null; captureAt(e.point);
       }
     });
-    window.addEventListener('mouseup', () => { state.dragging = false; state.lastUid = null; });
+    window.addEventListener('mouseup', () => { state.dragging = false; state.lastId = null; });
 
     map.on('click', e => {
-      if (state.mode === 'lasso') {
-        state.lassoPts.push([e.lngLat.lng, e.lngLat.lat]);
-        syncLasso();
+      if (state.mode === 'front') {
+        if (state.frontPts.length >= 2) state.frontPts = [];
+        state.frontPts.push([e.lngLat.lng, e.lngLat.lat]);
+        syncFront();
       }
-    });
-    map.on('dblclick', e => {
-      if (state.mode === 'lasso' && state.lassoPts.length >= 3) { e.preventDefault(); applyLasso(); }
     });
 
     function renderList() {
       const q = $('search').value.trim().toLowerCase();
-      const wrap = $('countries-list');
-      wrap.innerHTML = '';
-      for (const n of state.nations.filter(x => x.name.toLowerCase().includes(q)).slice(0, 120)) {
+      const wrap = $('list'); wrap.innerHTML = '';
+      for (const id of state.nationOrder) {
+        const n = state.nations[id];
+        if (!n || (q && !n.name.toLowerCase().includes(q))) continue;
         const el = document.createElement('div');
-        el.className = 'c-item' + (n.id === state.activeId ? ' active' : '');
-        el.innerHTML = `<span class="dot" style="background:${n.color}"></span><span>${n.name}</span>`;
-        el.onclick = () => { state.activeId = n.id; syncColorPicker(); renderList(); };
+        el.className = 'item' + (id === state.activeId ? ' active' : '');
+        el.innerHTML = `<span class="sq" style="background:${n.color}"></span><span>${n.name}</span>`;
+        el.onclick = () => { state.activeId = id; $('pick-color').value = n.color; renderList(); };
         wrap.appendChild(el);
       }
-      const cur = activeNation();
-      $('hud-active').textContent = cur ? cur.name : '—';
+      $('hud-active').textContent = state.nations[state.activeId]?.name || '—';
     }
 
-    function syncColorPicker() {
-      const cur = activeNation();
-      if (!cur) return;
-      $('active-color').value = cur.color.startsWith('#') ? cur.color : '#60a5fa';
-    }
-
-    $('active-color').oninput = e => {
-      const cur = activeNation();
-      if (!cur) return;
-      cur.color = e.target.value;
-      for (const f of state.geo.features) if (f.properties.ownerId === cur.id) f.properties.color = cur.color;
-      for (const f of state.sectors.features) if (f.properties.ownerId === cur.id) f.properties.color = cur.color;
+    $('pick-color').oninput = e => {
+      const n = state.nations[state.activeId];
+      if (!n) return;
+      n.color = e.target.value;
+      applyOwnerColorExpr();
       renderList();
-      syncAll();
     };
 
     $('btn-add').onclick = () => {
       const name = $('new-name').value.trim();
       if (!name) return;
       pushHist();
-      const n = { id: 'custom_' + Date.now(), name, color: $('new-color').value };
-      state.nations.unshift(n);
-      state.activeId = n.id;
+      const id = 'custom_' + Date.now();
+      state.nations[id] = { id, name, color: $('new-color').value };
+      state.nationOrder.unshift(id);
+      state.activeId = id;
+      $('pick-color').value = state.nations[id].color;
       $('new-name').value = '';
-      syncColorPicker();
+      applyOwnerColorExpr();
       renderList();
-      toast(`Добавлено: ${name}`);
+      toast(`Создана держава: ${name}`);
     };
 
-    $('search').oninput = renderList;
     document.querySelectorAll('.mode').forEach(b => b.onclick = () => {
       state.mode = b.dataset.mode;
       document.querySelectorAll('.mode').forEach(x => x.classList.toggle('active', x.dataset.mode === state.mode));
-      $('box-sectors').classList.toggle('show', state.mode === 'sectors');
-      $('box-lasso').classList.toggle('show', state.mode === 'lasso');
-      if (state.mode === 'lasso') map.doubleClickZoom.disable(); else map.doubleClickZoom.enable();
+      $('box-prov').classList.toggle('show', state.mode === 'prov');
+      $('box-front').classList.toggle('show', state.mode === 'front');
     });
 
-    $('btn-toggle').onclick = () => $('sidebar').classList.toggle('hidden');
+    $('toggle').onclick = () => $('ui').classList.toggle('closed');
     $('btn-undo').onclick = undo;
+    $('btn-proj').onclick = () => setProjectionMode(!state.isGlobe);
     window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
-    $('btn-help').onclick = () => $('tutorial').classList.add('open');
-    $('btn-close-help').onclick = () => $('tutorial').classList.remove('open');
 
-    $('r-cell').oninput = e => { state.cellKm = Number(e.target.value); $('v-cell').textContent = state.cellKm + ' км'; };
-    $('btn-gen-grid').onclick = generateGridAroundCamera;
-    $('btn-clear-grid').onclick = () => { pushHist(); state.sectors = { type: 'FeatureCollection', features: [] }; syncAll(); };
+    $('r-cnt').oninput = e => { state.provCount = Number(e.target.value); $('v-cnt').textContent = state.provCount; };
+    $('btn-slice').onclick = sliceProvinces;
+    $('btn-clear-prov').onclick = () => { pushHist(); state.provinces = { type: 'FeatureCollection', features: [] }; syncSources(); };
 
-    $('btn-apply-lasso').onclick = applyLasso;
-    $('btn-undo-lasso').onclick = () => { state.lassoPts.pop(); syncLasso(); };
-    $('btn-clear-lasso').onclick = () => { state.lassoPts = []; syncLasso(); };
+    $('btn-strike').onclick = runFrontStrike;
+    $('btn-clear-front').onclick = () => { state.frontPts = []; syncFront(); };
 
-    document.querySelectorAll('.presets .btn').forEach(b => b.onclick = () => map.easeTo({ pitch: Number(b.dataset.pitch), duration: 500 }));
+    $('search').oninput = renderList;
     $('r-terr').oninput = e => { state.terrain = parseFloat(e.target.value); $('v-terr').textContent = state.terrain.toFixed(1) + 'x'; map.setTerrain({ source: 'dem', exaggeration: state.terrain }); };
     $('r-op').oninput = e => {
       state.opacity = parseFloat(e.target.value);
       $('v-op').textContent = Math.round(state.opacity * 100) + '%';
-      if (map.getLayer('c-fill')) map.setPaintProperty('c-fill', 'fill-opacity', ['case', ['boolean', ['feature-state', 'hover'], false], Math.min(state.opacity + 0.2, 0.85), state.opacity]);
+      if (map.getLayer('c-fill')) map.setPaintProperty('c-fill', 'fill-opacity', state.opacity);
+      if (map.getLayer('p-fill')) map.setPaintProperty('p-fill', 'fill-opacity', Math.min(state.opacity + 0.16, 0.9));
     };
 
     $('btn-export').onclick = () => {
-      const blob = new Blob([JSON.stringify({ nations: state.nations, activeId: state.activeId, geo: state.geo, sectors: state.sectors })], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'world-atlas-3d.json';
-      a.click();
+      const blob = new Blob([JSON.stringify({ nations: state.nations, nationOrder: state.nationOrder, activeId: state.activeId, countries: state.countries, provinces: state.provinces })], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hoi4-globe-3d.json'; a.click();
     };
     $('btn-import').onclick = () => $('file-in').click();
     $('file-in').onchange = e => {
-      const f = e.target.files[0];
-      if (!f) return;
+      const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
         try {
-          const d = JSON.parse(r.result);
           pushHist();
-          state.nations = d.nations || state.nations;
-          state.activeId = d.activeId || state.nations[0]?.id;
-          state.geo = d.geo || state.geo;
-          state.sectors = d.sectors || { type: 'FeatureCollection', features: [] };
-          syncColorPicker();
-          renderList();
-          syncAll();
+          Object.assign(state, JSON.parse(r.result));
+          applyOwnerColorExpr(); renderList(); syncSources();
           toast('Загружено');
         } catch { toast('Ошибка JSON'); }
       };
-      r.readAsText(f);
-      e.target.value = '';
-    };
-
-    $('btn-reset').onclick = async () => {
-      if (!confirm('Вернуть реальные границы?')) return;
-      pushHist();
-      const base = await loadBaseWorld(true);
-      state.nations = base.nations;
-      state.geo = base.geo;
-      state.sectors = { type: 'FeatureCollection', features: [] };
-      state.activeId = state.nations.find(n => n.name === 'Россия')?.id || state.nations[0]?.id;
-      syncColorPicker();
-      renderList();
-      syncAll();
-      toast('Сброшено');
+      r.readAsText(f); e.target.value = '';
     };
 
     map.on('load', async () => {
-      try {
-        const base = await loadBaseWorld(false);
-        state.nations = base.nations;
-        state.geo = base.geo;
-        state.activeId = state.nations.find(n => n.name === 'Россия')?.id || state.nations[0]?.id;
-        syncColorPicker();
-        renderList();
-        initLayers();
-        $('loader').style.display = 'none';
-        if (!localStorage.getItem('world_atlas_tutorial_seen')) {
-          $('tutorial').classList.add('open');
-          localStorage.setItem('world_atlas_tutorial_seen', '1');
-        }
-      } catch (err) {
-        $('loader-sub').textContent = err.message;
-      }
+      const d = await loadWorld();
+      state.nations = d.nations;
+      state.nationOrder = d.nationOrder;
+      state.countries = d.countries;
+      state.activeId = state.nationOrder.find(id => state.nations[id].name === 'Россия') || state.nationOrder[0];
+      $('pick-color').value = state.nations[state.activeId]?.color || '#38bdf8';
+      initLayers();
+      setProjectionMode(true);
+      renderList();
     });
   </script>
 </body>
